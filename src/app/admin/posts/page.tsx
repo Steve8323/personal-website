@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPostsPage() {
   await requireAdminPage("/admin/posts");
-  const posts = await getPostSummaries();
+  const posts = await getPostSummaries(true);
   const storeConfigured = isPostsStoreConfigured();
 
   return (

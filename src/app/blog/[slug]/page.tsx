@@ -1,9 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getPostBySlug } from "@/lib/posts-store";
+import { getAllPosts, getPostBySlug } from "@/lib/posts-store";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const posts = await getAllPosts();
+  return posts.map((post) => ({ slug: post.slug }));
+}
 
 export async function generateMetadata(
   props: PageProps<"/blog/[slug]">,
@@ -23,10 +28,11 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
   if (!post) notFound();
 
   return (
-    <div className="site-container">
+    <div className="site-container page-reveal">
       <article>
         <Link
           href="/blog"
+          prefetch={true}
           className="font-mono text-xs text-[var(--ink3)] transition-colors hover:text-[var(--accent)]"
         >
           ← all posts

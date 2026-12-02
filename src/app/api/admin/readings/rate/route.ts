@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { guardAdminApi } from "@/lib/auth";
 import {
   getState,
@@ -47,7 +48,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const state = await getState();
+  const state = await getState(true);
   const idx = state.readings.findIndex((r) => r.id === id);
   if (idx < 0) {
     return Response.json({ error: "Reading not found." }, { status: 404 });
@@ -73,6 +74,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "Could not save." }, { status: 500 });
   }
 
+  revalidatePath("/writing");
+  revalidatePath("/readings");
   return Response.json(
     { ok: true },
     { headers: { "Cache-Control": "no-store" } },

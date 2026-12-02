@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: "Readings · Steve Hou",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function ReadingsPage() {
   const state = await getState();
@@ -21,7 +21,7 @@ export default async function ReadingsPage() {
   const scores = computeScores(state.readings);
 
   return (
-    <div className="site-container">
+    <div className="site-container page-reveal">
       <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)]">
         Readings
       </h1>

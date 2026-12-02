@@ -45,13 +45,17 @@ export type ReadingGroup = {
 const READINGS_KEY = "readings:list";
 const CATEGORY_ORDER_KEY = "readings:category-order";
 
-function getRedis(): Redis | null {
+function getRedis(fresh = false): Redis | null {
   const url =
     process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
   const token =
     process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) return null;
-  return new Redis({ url, token });
+  return new Redis({
+    url,
+    token,
+    cache: fresh ? "no-store" : "default",
+  });
 }
 
 export function isStoreConfigured(): boolean {
@@ -91,8 +95,8 @@ function deriveOrderFromItems(items: Reading[]): string[] {
   return order;
 }
 
-export async function getState(): Promise<ReadingsState> {
-  const redis = getRedis();
+export async function getState(fresh = false): Promise<ReadingsState> {
+  const redis = getRedis(fresh);
   if (!redis) return seedFromStatic();
   try {
     const [readingsData, orderData] = await Promise.all([
@@ -127,7 +131,7 @@ export async function getReadings(): Promise<Reading[]> {
 }
 
 export async function saveState(state: ReadingsState): Promise<void> {
-  const redis = getRedis();
+  const redis = getRedis(true);
   if (!redis) throw new Error("KV not configured");
   await Promise.all([
     redis.set(READINGS_KEY, state.readings),

@@ -6,13 +6,13 @@ export const metadata: Metadata = {
   title: "Blog · Steve Hou",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function BlogIndex() {
   const posts = await getPostSummaries();
 
   return (
-    <div className="site-container">
+    <div className="site-container page-reveal">
       <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)]">
         Blog
       </h1>
@@ -27,7 +27,11 @@ export default async function BlogIndex() {
         <ul className="mt-10 divide-y divide-[var(--line)]">
           {posts.map((post) => (
             <li key={post.id} className="py-5">
-              <Link href={`/blog/${post.slug}`} className="group block">
+              <Link
+                href={`/blog/${post.slug}`}
+                prefetch={true}
+                className="group block"
+              >
                 <div className="flex items-baseline justify-between gap-4">
                   <h2 className="font-medium text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
                     {post.title}

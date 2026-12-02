@@ -17,10 +17,14 @@ type LightboxState = {
 export default function WorkArticleShell({
   toc,
   trackLabel,
+  backHref = "/work",
+  backLabel = "← Research",
   children,
 }: {
   toc?: TocItem[];
   trackLabel?: string;
+  backHref?: string;
+  backLabel?: string;
   children: React.ReactNode;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -151,8 +155,8 @@ export default function WorkArticleShell({
       className={`work-article-page ${hasToc ? "has-toc" : ""}`}
     >
       <div className="work-article-topbar">
-        <Link href="/work" className="work-back-link">
-          ← Work
+        <Link href={backHref} prefetch={true} className="work-back-link">
+          {backLabel}
         </Link>
         {trackLabel && (
           <span className="work-track-badge">

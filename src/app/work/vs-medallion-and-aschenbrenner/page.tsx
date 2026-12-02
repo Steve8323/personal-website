@@ -10,7 +10,11 @@ export const metadata: Metadata = {
 
 export default function VsMedallionAndAschenbrennerPage() {
   return (
-    <WorkArticleShell trackLabel="Blue Mountain Fund · Quantitative Trading">
+    <WorkArticleShell
+      trackLabel="Blue Mountain Fund · Quantitative Trading"
+      backHref="/fund"
+      backLabel="← Fund"
+    >
       <h1>Vs. Medallion, Millennium &amp; Situational Awareness LP</h1>
       <p className="date">
         December 2026 ·{" "}

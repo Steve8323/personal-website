@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import SiteHeader from "@/components/SiteHeader";
+import PersistentHeroShell from "@/components/PersistentHeroShell";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -48,7 +49,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)]">
         <SiteHeader />
-        <main className="w-full flex-1">{children}</main>
+        <main className="w-full flex-1">
+          <PersistentHeroShell>{children}</PersistentHeroShell>
+        </main>
         <footer className="border-t border-[var(--line)] py-8">
           <div className="mx-auto flex max-w-3xl flex-col items-start gap-2 px-6 text-xs text-[var(--ink3)] sm:flex-row sm:items-center sm:justify-between">
             <span>

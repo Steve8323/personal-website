@@ -12,7 +12,7 @@ import { REPO_URL } from "@/lib/pareto-data";
 export const metadata: Metadata = {
   title: "The Llama 8B Inference Pareto Benchmark · Steve Hou",
   description:
-    "Full 3-lever Pareto baselines for Llama 3.1 8B on 1× NVIDIA B300 — Concurrency (1 to 2,048 users, 61,212 tok/s peak), Perplexity (BF16 PPL), and Context Length (1K to 128K). Beat the interpolation of any curve to earn a cookie and SOTA placement on GitHub.",
+    "Full 3-lever Pareto baselines for Llama 3.1 8B on 1× NVIDIA B300 — Concurrency (1 to 2,048 users, 61,212 tok/s peak), Perplexity (BF16 PPL), and Context Length (1K to 128K). Beat the interpolation of any curve to claim a new SOTA entry on GitHub.",
 };
 
 export default function ParetoBenchmarkPage() {
@@ -58,12 +58,12 @@ export default function ParetoBenchmarkPage() {
         <code>nuc90 ≥ 0.95</code> on perplexity tracks) and{" "}
         <b>strictly pushes beyond the piecewise-linear interpolation</b> of any
         curve — linear in <i>x</i> for concurrency and perplexity, linear in log
-        <sub>2</sub>(<i>x</i>) for context length — earns a 🍪 cookie and claims
-        state-of-the-art status. Following Modded-NanoGPT&apos;s cadence, a PR
+        <sub>2</sub>(<i>x</i>) for context length — claims a new state-of-the-art
+        entry on the frontier. Following Modded-NanoGPT&apos;s cadence, a PR
         with inspectable source code, raw 1× B300 JSONL logs, and a passing{" "}
         <code>scripts/check_pareto.py</code> check is placed onto the frontier
         immediately as <code>UNVERIFIED SOTA</code> and promotes to{" "}
-        <code>VERIFIED SOTA 🍪</code> once independently reproduced on 1× B300.
+        <code>VERIFIED SOTA</code> once independently reproduced on 1× B300.
         Every dominated run, failed quality gate, and GPU OOM wall stays logged
         alongside the frontier so the entire feasible and infeasible boundary is
         exportable.
@@ -147,7 +147,7 @@ export default function ParetoBenchmarkPage() {
         <i>M</i> = 128 falls off Blackwell&apos;s 64-row MMA wave cliff to
         1,370.5 tok/s. Any better quantizer, LM-head shortlist, or
         target-aligned drafter that lifts speed above the interpolated PPL curve
-        earns a cookie.
+        claims a new SOTA spot.
       </p>
 
       <FidelityParetoChart />
@@ -210,8 +210,9 @@ export default function ParetoBenchmarkPage() {
         <code>Llama-3.1-8B-Instruct</code>, confirm your coordinates strictly
         beat the interpolated curve via <code>check_pareto.py</code>, add your
         entry under <code>unverified</code>, and open a pull request. Qualifying
-        PRs go live immediately as <code>UNVERIFIED SOTA</code> and earn their
-        🍪 cookie upon independent B300 reproduction. For the low-level kernel
+        PRs go live immediately as <code>UNVERIFIED SOTA</code> and promote to{" "}
+        <code>VERIFIED SOTA</code> upon independent B300 reproduction. For the
+        low-level kernel
         and quantization breakdown behind our initial points, read{" "}
         <Link href="/work/fastest-inference">
           Fastest GPU Inference in the World

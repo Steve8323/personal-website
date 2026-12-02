@@ -46,7 +46,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-[var(--line)] bg-[var(--soft)] text-[var(--ink2)] transition-colors hover:border-[var(--accent-dim)] hover:text-[var(--ink)]"
+      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--line)] bg-[var(--soft)] text-[var(--ink2)] transition-colors hover:border-[var(--accent-dim)] hover:text-[var(--ink)]"
     >
       {isDark ? (
         <svg

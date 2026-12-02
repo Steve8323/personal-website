@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { guardAdminApi } from "@/lib/auth";
 import {
   getState,
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
   const denied = await guardAdminApi(request);
   if (denied) return denied;
 
-  const state = await getState();
+  const state = await getState(true);
   return Response.json(
     {
       readings: state.readings,
@@ -92,6 +93,8 @@ export async function PUT(request: Request) {
     return Response.json({ error: "Could not save." }, { status: 500 });
   }
 
+  revalidatePath("/writing");
+  revalidatePath("/readings");
   return Response.json(
     { ok: true, count: cleaned.length },
     { headers: { "Cache-Control": "no-store" } },

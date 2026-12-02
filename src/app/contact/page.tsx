@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="site-container">
+    <div className="site-container page-reveal">
       <div className="max-w-xl">
         <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
           Contact

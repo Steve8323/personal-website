@@ -138,7 +138,7 @@ export function ConcurrencyParetoChart() {
           <span className="pareto-title">
             Lever 1 · Concurrency Frontier (U = 1 → 2,048 Users, 1K Context)
           </span>
-          <span className="pareto-dir">Beat interpolation ↗ → 🍪 + SOTA</span>
+          <span className="pareto-dir">Beat interpolation ↗ → new SOTA</span>
         </div>
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -196,7 +196,7 @@ export function ConcurrencyParetoChart() {
             textAnchor="end"
             className="p-open"
           >
-            Shaded zone beats interpolation → cookie + SOTA
+            Shaded zone beats interpolation → new SOTA
           </text>
 
           {/* Active interpolated Pareto curve */}
@@ -405,7 +405,7 @@ export function FidelityParetoChart() {
 
           <path d={beatZone} fill="rgba(63, 174, 116, 0.08)" />
           <text x={PAD.l + 10} y={PAD.t + 15} className="p-open">
-            ↖ Push up &amp; left (beat interpolation → cookie)
+            ↖ Push up &amp; left (beat interpolation → new SOTA)
           </text>
 
           <path

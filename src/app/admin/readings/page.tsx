@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminReadingsPage() {
   await requireAdminPage("/admin/readings");
-  const state = await getState();
+  const state = await getState(true);
   const storeConfigured = isStoreConfigured();
 
   return (

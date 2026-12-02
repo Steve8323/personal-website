@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { guardAdminApi } from "@/lib/auth";
 import {
   deletePost,
@@ -10,7 +11,7 @@ export async function GET(request: Request) {
   const denied = await guardAdminApi(request);
   if (denied) return denied;
 
-  const posts = await getAllPosts();
+  const posts = await getAllPosts(true);
   return Response.json(
     {
       posts,
@@ -69,6 +70,9 @@ export async function POST(request: Request) {
   if (!result.ok) {
     return Response.json({ error: result.error }, { status: 400 });
   }
+  revalidatePath("/writing");
+  revalidatePath("/blog");
+  revalidatePath(`/blog/${result.post.slug}`);
   return Response.json(
     { ok: true, post: result.post },
     { headers: { "Cache-Control": "no-store" } },
@@ -94,6 +98,8 @@ export async function DELETE(request: Request) {
   if (!ok) {
     return Response.json({ error: "Not found" }, { status: 404 });
   }
+  revalidatePath("/writing");
+  revalidatePath("/blog");
   return Response.json(
     { ok: true },
     { headers: { "Cache-Control": "no-store" } },

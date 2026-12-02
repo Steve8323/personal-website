@@ -23,13 +23,17 @@ export type PostSummary = Pick<Post, "id" | "slug" | "title" | "date" | "excerpt
 const POSTS_KEY = "posts:list";
 const POSTS_DIR = path.join(process.cwd(), "content", "blog");
 
-function getRedis(): Redis | null {
+function getRedis(fresh = false): Redis | null {
   const url =
     process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
   const token =
     process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) return null;
-  return new Redis({ url, token });
+  return new Redis({
+    url,
+    token,
+    cache: fresh ? "no-store" : "default",
+  });
 }
 
 export function isPostsStoreConfigured(): boolean {
@@ -59,8 +63,8 @@ function sortPosts(posts: Post[]): Post[] {
   return [...posts].sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
-export async function getAllPosts(): Promise<Post[]> {
-  const redis = getRedis();
+export async function getAllPosts(fresh = false): Promise<Post[]> {
+  const redis = getRedis(fresh);
   if (!redis) return sortPosts(seedFromMarkdown());
   try {
     const data = await redis.get<Post[] | null>(POSTS_KEY);
@@ -73,8 +77,8 @@ export async function getAllPosts(): Promise<Post[]> {
   }
 }
 
-export async function getPostSummaries(): Promise<PostSummary[]> {
-  const posts = await getAllPosts();
+export async function getPostSummaries(fresh = false): Promise<PostSummary[]> {
+  const posts = await getAllPosts(fresh);
   return posts.map((p) => ({
     id: p.id,
     slug: p.slug,
@@ -147,7 +151,7 @@ async function renderPostHtml(source: string): Promise<string> {
 export async function getPostById(
   id: string,
 ): Promise<Post | null> {
-  const posts = await getAllPosts();
+  const posts = await getAllPosts(true);
   return posts.find((p) => p.id === id) || null;
 }
 
@@ -163,7 +167,7 @@ function slugify(input: string): string {
 
 export async function uniqueSlug(base: string, excludeId?: string): Promise<string> {
   const baseSlug = slugify(base) || "post";
-  const posts = await getAllPosts();
+  const posts = await getAllPosts(true);
   const taken = new Set(
     posts.filter((p) => p.id !== excludeId).map((p) => p.slug),
   );
@@ -185,7 +189,7 @@ export type SavePostInput = {
 export async function upsertPost(input: SavePostInput): Promise<
   { ok: true; post: Post } | { ok: false; error: string }
 > {
-  const redis = getRedis();
+  const redis = getRedis(true);
   if (!redis) return { ok: false, error: "KV not configured" };
 
   const title = input.title.trim();
@@ -196,7 +200,7 @@ export async function upsertPost(input: SavePostInput): Promise<
   if (input.content.length > 100000)
     return { ok: false, error: "Post is too long." };
 
-  const existing = await getAllPosts();
+  const existing = await getAllPosts(true);
 
   let id = input.id || null;
   let oldSlug: string | null = null;
@@ -237,9 +241,9 @@ export async function upsertPost(input: SavePostInput): Promise<
 }
 
 export async function deletePost(id: string): Promise<boolean> {
-  const redis = getRedis();
+  const redis = getRedis(true);
   if (!redis) throw new Error("KV not configured");
-  const existing = await getAllPosts();
+  const existing = await getAllPosts(true);
   const filtered = existing.filter((p) => p.id !== id);
   if (filtered.length === existing.length) return false;
   await redis.set(POSTS_KEY, filtered);

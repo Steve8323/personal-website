@@ -20,7 +20,7 @@ export default async function RateReadingPage(
 ) {
   const { id } = await props.params;
   await requireAdminPage(`/admin/readings/rate/${id}`);
-  const state = await getState();
+  const state = await getState(true);
   const target = state.readings.find((r) => r.id === id);
   if (!target) notFound();
 
