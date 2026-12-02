@@ -6,6 +6,7 @@ import {
   personalReadings,
   type Reading,
 } from "@/lib/readings-store";
+import { safeExternalUrl } from "@/lib/security";
 
 export const metadata: Metadata = {
   title: "Readings · Steve Hou",
@@ -20,22 +21,25 @@ export default async function ReadingsPage() {
   const scores = computeScores(state.readings);
 
   return (
-    <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Readings</h1>
-      <p className="mt-2 max-w-xl text-sm text-zinc-600 dark:text-zinc-400">
-        Things I&apos;ve read and would recommend, grouped by what they&apos;re about.
+    <div className="site-container">
+      <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)]">
+        Readings
+      </h1>
+      <p className="mt-2 max-w-xl text-sm text-[var(--ink2)]">
+        Things I&apos;ve read and would recommend, grouped by what they&apos;re
+        about.
       </p>
 
       <div className="mt-12 flex flex-col gap-14">
         {groups.length === 0 && personal.length === 0 && (
-          <p className="text-sm text-zinc-500">Nothing here yet.</p>
+          <p className="text-sm text-[var(--ink3)]">Nothing here yet.</p>
         )}
         {groups.map((g) => (
           <section key={g.name}>
-            <h2 className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+            <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--ink3)]">
               {g.name}
             </h2>
-            <ul className="mt-4 divide-y divide-black/[.06] dark:divide-white/[.08]">
+            <ul className="mt-4 divide-y divide-[var(--line)]">
               {g.items.map((r) => (
                 <li key={r.id} className="py-5">
                   <ReadingDetail r={r} score={scores.get(r.id)} />
@@ -46,10 +50,10 @@ export default async function ReadingsPage() {
         ))}
         {personal.length > 0 && (
           <section>
-            <h2 className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+            <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--ink3)]">
               Personal list
             </h2>
-            <ul className="mt-4 divide-y divide-black/[.06] dark:divide-white/[.08]">
+            <ul className="mt-4 divide-y divide-[var(--line)]">
               {personal.map((r) => (
                 <li key={r.id} className="py-5">
                   <ReadingDetail r={r} score={scores.get(r.id)} />
@@ -65,47 +69,46 @@ export default async function ReadingsPage() {
 
 function ReadingDetail({ r, score }: { r: Reading; score?: number }) {
   const head = r.title || r.author || r.note || r.link || "";
-  const headIsLink = !r.title && !r.author && !r.note && !!r.link;
+  const href = safeExternalUrl(r.link);
+  const headIsLink = !r.title && !r.author && !r.note && !!href;
   const noteIsHead = !r.title && !r.author && !!r.note;
   const showAuthor = !!r.author && !!r.title;
   const showNote = !!r.note && !noteIsHead;
 
   return (
     <>
-      <h3 className="font-medium">
+      <h3 className="font-medium text-[var(--ink)]">
         {typeof score === "number" && (
-          <span className="mr-2 inline-block min-w-[2.5rem] rounded bg-black/[.06] px-2 py-0.5 text-center font-mono text-xs align-middle text-zinc-700 dark:bg-white/[.08] dark:text-zinc-300">
+          <span className="mr-2 inline-block min-w-[2.5rem] rounded border border-[var(--line)] bg-[var(--soft)] px-2 py-0.5 text-center font-mono text-xs align-middle text-[var(--accent)]">
             {score.toFixed(1)}
           </span>
         )}
-        {r.link && !headIsLink ? (
+        {href && !headIsLink ? (
           <a
-            href={r.link}
+            href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:underline underline-offset-4"
+            className="transition-colors hover:text-[var(--accent)] hover:underline underline-offset-4"
           >
             {head}
           </a>
-        ) : headIsLink ? (
+        ) : headIsLink && href ? (
           <a
-            href={r.link}
+            href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-sm hover:underline underline-offset-4"
+            className="font-mono text-sm transition-colors hover:text-[var(--accent)] hover:underline underline-offset-4"
           >
-            {r.link}
+            {href}
           </a>
         ) : (
           head
         )}
       </h3>
       {showAuthor && (
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{r.author}</p>
+        <p className="mt-1 text-sm text-[var(--ink2)]">{r.author}</p>
       )}
-      {showNote && (
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{r.note}</p>
-      )}
+      {showNote && <p className="mt-2 text-sm text-[var(--ink2)]">{r.note}</p>}
     </>
   );
 }

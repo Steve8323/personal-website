@@ -1,53 +1,30 @@
 # stevehou.com
 
-Personal site — home, work, blog, readings, and a "grab lunch" form.
+Personal site — home, blog, readings, a dedicated work section (AI systems research & quantitative trading), and a private contact form. Supports both light and dark themes.
 
-Built with Next.js (App Router), TypeScript, and Tailwind. Blog posts are
-Markdown files; projects and readings are TypeScript data.
+Built with Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Upstash Redis / Vercel KV, Vercel Blob, and Resend.
 
 ## Local development
 
 ```bash
 npm install
-cp .env.local.example .env.local   # then fill in RESEND_API_KEY
+cp .env.local.example .env.local   # fill in env vars as needed
 npm run dev
 ```
 
 Site runs at [http://localhost:3000](http://localhost:3000).
 
-## Editing content
+## Sections
 
-- **Blog post** — add a Markdown file in `content/blog/<slug>.md` with
-  frontmatter:
-  ```markdown
-  ---
-  title: "Post title"
-  date: "2026-05-09"
-  excerpt: "One-line summary (optional)."
-  ---
+- **Home (`/`)** — personal intro, writing, recommended reading (sorted by ranking), and personal list.
+- **Blog (`/blog`)** — personal Markdown posts (with `^[sidenote]` margin notes) managed via `/admin/posts` or seeded from `content/blog/*.md`.
+- **Readings (`/readings`)** — categorized reading list and personal list sorted top-to-bottom by Beli-style ratings, managed via `/admin/readings`.
+- **Work (`/work`)** — separate section featuring AI systems research (`fastest-inference`, including poetry & TVP benchmarks and the interactive decode latency calculator) and Blue Mountain Fund (`blue-mountain-fund`, with benchmark comparison side-linked to `vs-medallion-and-aschenbrenner`).
+- **Contact (`/contact`)** — honeypot- and rate-limit-protected contact form backed by `/api/contact` via Resend (no personal email exposed client-side).
 
-  Post body in Markdown.
-  ```
-- **Projects** — edit `src/lib/projects.ts`.
-- **Reading recommendations** — edit `src/lib/readings.ts`.
-- **About / homepage copy** — edit `src/app/page.tsx`.
+## Security
 
-## Lunch form
-
-Posts to `/api/lunch`, which uses [Resend](https://resend.com) to email
-`contact.levu@proton.me`. Set `RESEND_API_KEY` in `.env.local` (locally) and in
-Vercel's project env vars (production).
-
-By default, mail is sent from `onboarding@resend.dev` (Resend's sandbox).
-Sandbox messages can only be delivered to the email address that registered
-the Resend account. Once you've verified your own sending domain in Resend,
-set `LUNCH_FROM_EMAIL` to use it.
-
-## Deploying to Vercel
-
-1. Push this repo to GitHub.
-2. Go to [vercel.com/new](https://vercel.com/new) and import the repo.
-3. In the project settings, add the environment variable `RESEND_API_KEY`.
-4. Click Deploy.
-
-Vercel auto-rebuilds on every push to `main`.
+- Next.js `16.4.6` with strict HTTP security headers (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, `CORP`, `poweredByHeader: false`).
+- Defense-in-depth admin authentication (both `src/proxy.ts` and server-side checks inside every `/admin/*` page and `/api/admin/*` route), domain-separated versioned HMAC sessions with random nonces, SHA-256 constant-time secret comparison, and same-origin CSRF enforcement.
+- Distributed rate limiting (Upstash Redis with in-memory fallback) on `/api/admin/login`, `/api/contact`, and `/api/notify`.
+- Sanitized Markdown rendering (`remark-html` with `{ sanitize: true }`), strict `http:`/`https:` URL filtering, and server-side raster image magic-byte validation (SVG uploads disallowed).

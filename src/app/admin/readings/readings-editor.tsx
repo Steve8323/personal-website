@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   computeScores,
+  sortReadingsByRank,
   TIER_LABELS,
   type Reading,
 } from "@/lib/readings-store";
@@ -163,15 +164,17 @@ export default function ReadingsEditor({
     const ordered: Bucket[] = [];
     for (const name of categoryOrder) {
       const b = map.get(normKey(name))!;
-      ordered.push(b);
+      ordered.push({ name: b.name, items: sortReadingsByRank(b.items) });
       map.delete(normKey(name));
     }
-    for (const [, b] of map) ordered.push(b);
+    for (const [, b] of map) {
+      ordered.push({ name: b.name, items: sortReadingsByRank(b.items) });
+    }
     return ordered;
   }, [categoryOrder, items]);
 
   const personalPreview = useMemo(
-    () => items.filter((r) => r.personal === true),
+    () => sortReadingsByRank(items.filter((r) => r.personal === true)),
     [items],
   );
 

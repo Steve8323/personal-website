@@ -1,3 +1,4 @@
+import { guardAdminApi } from "@/lib/auth";
 import {
   deletePost,
   getAllPosts,
@@ -5,19 +6,28 @@ import {
   upsertPost,
 } from "@/lib/posts-store";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const denied = await guardAdminApi(request);
+  if (denied) return denied;
+
   const posts = await getAllPosts();
-  return Response.json({
-    posts,
-    storeConfigured: isPostsStoreConfigured(),
-  });
+  return Response.json(
+    {
+      posts,
+      storeConfigured: isPostsStoreConfigured(),
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export async function POST(request: Request) {
+  const denied = await guardAdminApi(request);
+  if (denied) return denied;
+
   if (!isPostsStoreConfigured()) {
     return Response.json(
-      { error: "Storage isn't configured. Add KV env vars." },
-      { status: 500 },
+      { error: "Storage isn't configured." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }
 
@@ -49,7 +59,7 @@ export async function POST(request: Request) {
 
   const result = await upsertPost({
     id: typeof id === "string" && id ? id : undefined,
-    slug: typeof slug === "string" && slug ? slug : undefined,
+    slug: typeof slug === "string" && slug ? slug.slice(0, 120) : undefined,
     title,
     date,
     excerpt: typeof excerpt === "string" ? excerpt : undefined,
@@ -59,24 +69,33 @@ export async function POST(request: Request) {
   if (!result.ok) {
     return Response.json({ error: result.error }, { status: 400 });
   }
-  return Response.json({ ok: true, post: result.post });
+  return Response.json(
+    { ok: true, post: result.post },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export async function DELETE(request: Request) {
+  const denied = await guardAdminApi(request);
+  if (denied) return denied;
+
   if (!isPostsStoreConfigured()) {
     return Response.json(
       { error: "Storage isn't configured." },
-      { status: 500 },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }
   const url = new URL(request.url);
   const id = url.searchParams.get("id");
-  if (!id) {
+  if (!id || id.length > 128) {
     return Response.json({ error: "Missing id" }, { status: 400 });
   }
   const ok = await deletePost(id);
   if (!ok) {
     return Response.json({ error: "Not found" }, { status: 404 });
   }
-  return Response.json({ ok: true });
+  return Response.json(
+    { ok: true },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

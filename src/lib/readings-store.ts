@@ -3,6 +3,7 @@ import {
   readings as fallbackReadings,
   DEFAULT_CATEGORY_ORDER,
 } from "./readings";
+import { safeExternalUrl } from "./security";
 
 export const TIERS = ["loved", "fine", "disliked"] as const;
 export type Tier = (typeof TIERS)[number];
@@ -150,7 +151,9 @@ export function sanitizeReading(input: unknown): Reading | null {
   const title = optionalString(obj.title, 200);
   const author = optionalString(obj.author, 200);
   const note = optionalString(obj.note, 2000);
-  const link = optionalString(obj.link, 500);
+  const rawLink = optionalString(obj.link, 500);
+  const link = rawLink ? safeExternalUrl(rawLink) : undefined;
+  if (rawLink && !link) return null;
   const category =
     typeof obj.category === "string" ? obj.category.trim().slice(0, 100) : "";
   const personal = obj.personal === true ? true : undefined;
@@ -182,6 +185,31 @@ export function sanitizeCategoryOrder(input: unknown): string[] | null {
   return out;
 }
 
+const TIER_PRIORITY: Record<Tier, number> = {
+  loved: 0,
+  fine: 1,
+  disliked: 2,
+};
+
+/**
+ * Sort readings best-to-worst by Beli tier & tierRank.
+ * Unrated items stay at the bottom in their existing relative order.
+ */
+export function sortReadingsByRank<T extends Pick<Reading, "tier" | "tierRank">>(
+  items: T[],
+): T[] {
+  return [...items].sort((a, b) => {
+    const aRated = a.tier !== undefined && typeof a.tierRank === "number";
+    const bRated = b.tier !== undefined && typeof b.tierRank === "number";
+    if (aRated && !bRated) return -1;
+    if (!aRated && bRated) return 1;
+    if (!aRated && !bRated) return 0;
+    const tierDiff = TIER_PRIORITY[a.tier!] - TIER_PRIORITY[b.tier!];
+    if (tierDiff !== 0) return tierDiff;
+    return (a.tierRank ?? 0) - (b.tierRank ?? 0);
+  });
+}
+
 export function groupReadings(state: ReadingsState): ReadingGroup[] {
   const buckets = new Map<string, ReadingGroup>();
   for (const name of state.categoryOrder) {
@@ -209,17 +237,17 @@ export function groupReadings(state: ReadingsState): ReadingGroup[] {
   const orderedKeys = state.categoryOrder.map(normalizeKey);
   for (const key of orderedKeys) {
     const b = buckets.get(key);
-    if (b) result.push(b);
+    if (b) result.push({ name: b.name, items: sortReadingsByRank(b.items) });
     buckets.delete(key);
   }
   for (const [, b] of buckets) {
-    result.push(b);
+    result.push({ name: b.name, items: sortReadingsByRank(b.items) });
   }
   return result.filter((g) => g.items.length > 0);
 }
 
 export function personalReadings(state: ReadingsState): Reading[] {
-  return state.readings.filter((r) => r.personal === true);
+  return sortReadingsByRank(state.readings.filter((r) => r.personal === true));
 }
 
 export function tierItemsSorted(readings: Reading[], tier: Tier): Reading[] {

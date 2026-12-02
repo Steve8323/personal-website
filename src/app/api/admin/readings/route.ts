@@ -1,3 +1,4 @@
+import { guardAdminApi } from "@/lib/auth";
 import {
   getState,
   isStoreConfigured,
@@ -7,23 +8,29 @@ import {
   type Reading,
 } from "@/lib/readings-store";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const denied = await guardAdminApi(request);
+  if (denied) return denied;
+
   const state = await getState();
-  return Response.json({
-    readings: state.readings,
-    categoryOrder: state.categoryOrder,
-    storeConfigured: isStoreConfigured(),
-  });
+  return Response.json(
+    {
+      readings: state.readings,
+      categoryOrder: state.categoryOrder,
+      storeConfigured: isStoreConfigured(),
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export async function PUT(request: Request) {
+  const denied = await guardAdminApi(request);
+  if (denied) return denied;
+
   if (!isStoreConfigured()) {
     return Response.json(
-      {
-        error:
-          "Storage is not configured. Add KV_REST_API_URL and KV_REST_API_TOKEN env vars.",
-      },
-      { status: 500 },
+      { error: "Storage is not configured." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }
 
@@ -61,7 +68,9 @@ export async function PUT(request: Request) {
     const r = sanitizeReading(incoming[i]);
     if (!r) {
       return Response.json(
-        { error: `Entry ${i + 1} is empty or invalid.` },
+        {
+          error: `Entry ${i + 1} is empty or has an invalid link (must be http:// or https://).`,
+        },
         { status: 400 },
       );
     }
@@ -83,5 +92,8 @@ export async function PUT(request: Request) {
     return Response.json({ error: "Could not save." }, { status: 500 });
   }
 
-  return Response.json({ ok: true, count: cleaned.length });
+  return Response.json(
+    { ok: true, count: cleaned.length },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

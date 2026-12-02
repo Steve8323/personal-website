@@ -25,7 +25,9 @@ export default function LoginForm({ from }: { from: string }) {
         setSubmitting(false);
         return;
       }
-      const dest = from.startsWith("/admin") ? from : "/admin/readings";
+      const dest = /^\/admin(\/[a-zA-Z0-9._-]+)*$/.test(from)
+        ? from
+        : "/admin/readings";
       router.push(dest);
       router.refresh();
     } catch {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Initial = {
@@ -41,7 +41,9 @@ export default function PostEditor({
   const [upload, setUpload] = useState<UploadStatus>({ kind: "idle" });
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const contentRef = useRef(content);
-  contentRef.current = content;
+  useEffect(() => {
+    contentRef.current = content;
+  }, [content]);
 
   function replaceRange(start: number, end: number, replacement: string, cursorOffset?: number) {
     const el = textareaRef.current;

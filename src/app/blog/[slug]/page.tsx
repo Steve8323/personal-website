@@ -23,23 +23,27 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
   if (!post) notFound();
 
   return (
-    <article>
-      <Link
-        href="/blog"
-        className="font-mono text-xs text-zinc-500 hover:text-foreground"
-      >
-        ← all posts
-      </Link>
-      <header className="mt-6">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {post.title}
-        </h1>
-        <p className="mt-2 font-mono text-xs text-zinc-500">{post.dateLabel}</p>
-      </header>
-      <div
-        className="prose-content mt-8 text-base text-zinc-700 dark:text-zinc-300"
-        dangerouslySetInnerHTML={{ __html: post.contentHtml }}
-      />
-    </article>
+    <div className="site-container">
+      <article>
+        <Link
+          href="/blog"
+          className="font-mono text-xs text-[var(--ink3)] transition-colors hover:text-[var(--accent)]"
+        >
+          ← all posts
+        </Link>
+        <header className="mt-6">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+            {post.title}
+          </h1>
+          <p className="mt-2 font-mono text-xs text-[var(--ink3)]">
+            {post.dateLabel}
+          </p>
+        </header>
+        <div
+          className="prose-content mt-8 text-base text-[var(--ink)]"
+          dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+        />
+      </article>
+    </div>
   );
 }

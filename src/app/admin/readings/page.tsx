@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { requireAdminPage } from "@/lib/auth";
 import { getState, isStoreConfigured } from "@/lib/readings-store";
 import ReadingsEditor from "./readings-editor";
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AdminReadingsPage() {
+  await requireAdminPage("/admin/readings");
   const state = await getState();
   const storeConfigured = isStoreConfigured();
 
@@ -24,12 +26,6 @@ export default async function AdminReadingsPage() {
             className="font-mono text-xs uppercase tracking-widest text-zinc-500 hover:text-foreground"
           >
             ← posts
-          </Link>
-          <Link
-            href="/admin/lunches"
-            className="font-mono text-xs uppercase tracking-widest text-zinc-500 hover:text-foreground"
-          >
-            lunches →
           </Link>
           <form action="/api/admin/logout" method="post">
             <button

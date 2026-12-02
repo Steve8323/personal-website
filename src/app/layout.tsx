@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import SiteHeader from "@/components/SiteHeader";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,15 +16,21 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Steve Hou",
-  description: "Personal site of Steve Hou — writing, work, and reading recommendations.",
+  description:
+    "Personal site of Steve Hou — writing, reading recommendations, and independent research.",
+  referrer: "same-origin",
 };
 
-const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/blog", label: "Blog" },
-  { href: "/readings", label: "Readings" },
-  { href: "/lunch", label: "Lunch" },
-];
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAFAF9" },
+    { media: "(prefers-color-scheme: dark)", color: "#060A10" },
+  ],
+};
+
+// Runs before first paint to apply saved or system light/dark preference cleanly.
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);r.classList.toggle('light',!d);}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -33,35 +40,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
-        <header className="border-b border-black/[.06] dark:border-white/[.08]">
-          <nav className="mx-auto flex max-w-3xl items-center justify-between px-6 py-5">
-            <Link href="/" className="font-mono text-sm font-semibold tracking-tight">
-              steve hou
-            </Link>
-            <ul className="flex items-center gap-5 text-sm">
-              {navLinks
-                .filter((l) => l.href !== "/")
-                .map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-zinc-600 transition-colors hover:text-foreground dark:text-zinc-400"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-            </ul>
-          </nav>
-        </header>
-        <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-12 sm:py-16">
-          {children}
-        </main>
-        <footer className="border-t border-black/[.06] py-8 dark:border-white/[.08]">
-          <div className="mx-auto flex max-w-3xl flex-col items-start gap-2 px-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)]">
+        <SiteHeader />
+        <main className="w-full flex-1">{children}</main>
+        <footer className="border-t border-[var(--line)] py-8">
+          <div className="mx-auto flex max-w-3xl flex-col items-start gap-2 px-6 text-xs text-[var(--ink3)] sm:flex-row sm:items-center sm:justify-between">
             <span>
               <Link
                 href="/admin/login"
@@ -72,12 +61,12 @@ export default function RootLayout({
               </Link>{" "}
               {new Date().getFullYear()} Steve Hou
             </span>
-            <a
-              href="mailto:contact.levu@proton.me"
-              className="font-mono hover:text-foreground"
+            <Link
+              href="/contact"
+              className="transition-colors hover:text-[var(--accent)]"
             >
-              contact.levu@proton.me
-            </a>
+              Contact
+            </Link>
           </div>
         </footer>
       </body>

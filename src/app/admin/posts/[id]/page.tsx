@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
+import { requireAdminPage } from "@/lib/auth";
 import { getPostById, isPostsStoreConfigured } from "@/lib/posts-store";
 import PostEditor from "./post-editor";
 
@@ -16,6 +17,7 @@ export default async function EditPostPage(
   props: PageProps<"/admin/posts/[id]">,
 ) {
   const { id } = await props.params;
+  await requireAdminPage(`/admin/posts/${id}`);
   const isNew = id === "new";
   const storeConfigured = isPostsStoreConfigured();
 

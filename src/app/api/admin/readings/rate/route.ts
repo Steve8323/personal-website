@@ -1,3 +1,4 @@
+import { guardAdminApi } from "@/lib/auth";
 import {
   getState,
   isStoreConfigured,
@@ -7,10 +8,13 @@ import {
 } from "@/lib/readings-store";
 
 export async function POST(request: Request) {
+  const denied = await guardAdminApi(request);
+  if (denied) return denied;
+
   if (!isStoreConfigured()) {
     return Response.json(
       { error: "Storage is not configured." },
-      { status: 500 },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }
 
@@ -26,11 +30,14 @@ export async function POST(request: Request) {
   }
 
   const { id, tier, tierRank } = body as Record<string, unknown>;
-  if (typeof id !== "string" || !id) {
+  if (typeof id !== "string" || !id || id.length > 128) {
     return Response.json({ error: "Missing id." }, { status: 400 });
   }
   if (tier !== null && tier !== undefined) {
-    if (typeof tier !== "string" || !(TIERS as readonly string[]).includes(tier)) {
+    if (
+      typeof tier !== "string" ||
+      !(TIERS as readonly string[]).includes(tier)
+    ) {
       return Response.json({ error: "Invalid tier." }, { status: 400 });
     }
   }
@@ -66,5 +73,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "Could not save." }, { status: 500 });
   }
 
-  return Response.json({ ok: true });
+  return Response.json(
+    { ok: true },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { requireAdminPage } from "@/lib/auth";
 import {
   computeScores,
   getState,
@@ -18,6 +19,7 @@ export default async function RateReadingPage(
   props: PageProps<"/admin/readings/rate/[id]">,
 ) {
   const { id } = await props.params;
+  await requireAdminPage(`/admin/readings/rate/${id}`);
   const state = await getState();
   const target = state.readings.find((r) => r.id === id);
   if (!target) notFound();

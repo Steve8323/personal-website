@@ -1,60 +1,61 @@
-export const SESSION_COOKIE = "admin-session";
-export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60; // 7 days
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { SESSION_COOKIE, verifySessionValue } from "./auth-core";
+import { verifySameOrigin } from "./security";
 
-function getSecret(): string | null {
-  return process.env.ADMIN_PASSWORD || null;
+export {
+  SESSION_COOKIE,
+  SESSION_MAX_AGE_SECONDS,
+  checkPassword,
+  createSessionValue,
+  verifySessionValue,
+} from "./auth-core";
+
+/**
+ * Defense-in-depth session verification for Server Components and Route Handlers.
+ * Never rely solely on src/proxy.ts for authorization.
+ */
+export async function isAdminAuthenticated(): Promise<boolean> {
+  const jar = await cookies();
+  const value = jar.get(SESSION_COOKIE)?.value;
+  return verifySessionValue(value);
 }
 
-async function hmac(secret: string, data: string): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(data));
-  return Array.from(new Uint8Array(sig))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-function constantTimeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let result = 0;
-  for (let i = 0; i < a.length; i++) {
-    result |= a.charCodeAt(i) ^ b.charCodeAt(i);
+/**
+ * Redirect unauthenticated visitors to /admin/login inside Server Components.
+ */
+export async function requireAdminPage(currentPath?: string): Promise<void> {
+  const ok = await isAdminAuthenticated();
+  if (!ok) {
+    const target =
+      currentPath && currentPath.startsWith("/admin")
+        ? `/admin/login?from=${encodeURIComponent(currentPath)}`
+        : "/admin/login";
+    redirect(target);
   }
-  return result === 0;
 }
 
-export function checkPassword(password: string): boolean {
-  const secret = getSecret();
-  if (!secret) return false;
-  return constantTimeEqual(password, secret);
-}
-
-export async function createSessionValue(): Promise<string | null> {
-  const secret = getSecret();
-  if (!secret) return null;
-  const payload = String(Date.now());
-  const sig = await hmac(secret, payload);
-  return `${payload}.${sig}`;
-}
-
-export async function verifySessionValue(value: string | undefined | null): Promise<boolean> {
-  if (!value) return false;
-  const secret = getSecret();
-  if (!secret) return false;
-  const dot = value.lastIndexOf(".");
-  if (dot < 0) return false;
-  const payload = value.slice(0, dot);
-  const sig = value.slice(dot + 1);
-  const expected = await hmac(secret, payload);
-  if (!constantTimeEqual(sig, expected)) return false;
-  const ts = Number(payload);
-  if (!Number.isFinite(ts)) return false;
-  if (Date.now() - ts > SESSION_MAX_AGE_SECONDS * 1000) return false;
-  return true;
+/**
+ * Enforce both admin session authentication AND same-origin CSRF validation
+ * (on state-changing methods) inside /api/admin/* route handlers.
+ * Returns null if authorized, or a 401/403 Response if rejected.
+ */
+export async function guardAdminApi(request: Request): Promise<Response | null> {
+  const method = request.method.toUpperCase();
+  if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS") {
+    if (!verifySameOrigin(request)) {
+      return Response.json(
+        { error: "Cross-origin request blocked." },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+  }
+  const ok = await isAdminAuthenticated();
+  if (!ok) {
+    return Response.json(
+      { error: "Unauthorized" },
+      { status: 401, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+  return null;
 }

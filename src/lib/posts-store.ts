@@ -109,7 +109,7 @@ export async function getPostBySlug(
 async function renderMarkdown(md: string): Promise<string> {
   const file = await remark()
     .use(breaks)
-    .use(html, { sanitize: false })
+    .use(html, { sanitize: true })
     .process(md);
   return file.toString();
 }

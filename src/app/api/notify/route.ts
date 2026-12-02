@@ -1,4 +1,12 @@
 import { Resend } from "resend";
+import {
+  cleanHeaderValue,
+  constantTimeHashEqual,
+  getClientIp,
+} from "@/lib/security";
+import { rateLimit, rateLimitedResponse } from "@/lib/rate-limit";
+
+const MAX_BODY_BYTES = 96 * 1024; // 96 KB
 
 // Reuses the same Resend setup as the lunch form. Falls back to Resend's
 // shared test sender, which can only deliver to the account's verified address.
@@ -8,53 +16,83 @@ const FROM_EMAIL =
 // Where notifications go. Defaults to the personal address; override via env.
 const TO_EMAIL = process.env.NOTIFY_TO_EMAIL || "st.hou@proton.me";
 
-// Constant-time-ish comparison so the token check doesn't leak length/content
-// via timing. Good enough for a low-value notify token.
-function tokensMatch(a: string, b: string) {
-  if (a.length !== b.length) return false;
-  let mismatch = 0;
-  for (let i = 0; i < a.length; i++) {
-    mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return mismatch === 0;
+function jsonNoStore(body: unknown, status = 200): Response {
+  return Response.json(body, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
 }
 
 // Simple authenticated relay: an authorized caller POSTs a subject + body and
 // this sends it (always to TO_EMAIL — the recipient is fixed server-side, so a
 // leaked token can at worst email the owner, never an arbitrary address).
 export async function POST(request: Request) {
+  const rl = await rateLimit({
+    namespace: "notify",
+    identifier: getClientIp(request),
+    limit: 30,
+    windowMs: 60 * 1000,
+  });
+  if (!rl.ok) {
+    return rateLimitedResponse(rl.retryAfterSeconds);
+  }
+
   const token = process.env.NOTIFY_TOKEN;
   if (!token || !process.env.RESEND_API_KEY) {
-    return Response.json({ error: "Notify isn't configured." }, { status: 503 });
+    return jsonNoStore({ error: "Notify isn't configured." }, 503);
   }
 
   const provided = request.headers.get("x-notify-token") || "";
-  if (!tokensMatch(provided, token)) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  // Additional tokens let other sites (Fast 8B demo, Leaf Labs) use this relay
+  // without sharing the primary token.
+  const candidates = [
+    token,
+    process.env.NOTIFY_TOKEN_2 || "",
+    process.env.NOTIFY_TOKEN_3 || "",
+  ].filter(Boolean);
+
+  let authorized = false;
+  for (const candidate of candidates) {
+    if (await constantTimeHashEqual(provided, candidate, "notify-token-v1")) {
+      authorized = true;
+    }
+  }
+  if (!authorized) {
+    return jsonNoStore({ error: "Unauthorized" }, 401);
+  }
+
+  const contentLength = Number(request.headers.get("content-length") || "0");
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return jsonNoStore({ error: "Payload too large." }, 413);
   }
 
   let body: unknown;
   try {
-    body = await request.json();
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) {
+      return jsonNoStore({ error: "Payload too large." }, 413);
+    }
+    body = JSON.parse(raw);
   } catch {
-    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+    return jsonNoStore({ error: "Invalid JSON" }, 400);
   }
-  if (!body || typeof body !== "object") {
-    return Response.json({ error: "Invalid request" }, { status: 400 });
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return jsonNoStore({ error: "Invalid request" }, 400);
   }
 
   const { subject, text, html } = body as Record<string, unknown>;
+  const cleanSubject = cleanHeaderValue(subject, 301);
 
-  if (typeof subject !== "string" || subject.length === 0 || subject.length > 300) {
-    return Response.json(
+  if (!cleanSubject || cleanSubject.length > 300) {
+    return jsonNoStore(
       { error: "subject is required (1–300 chars)." },
-      { status: 400 },
+      400,
     );
   }
   if (typeof text !== "string" || text.length === 0 || text.length > 20000) {
-    return Response.json(
+    return jsonNoStore(
       { error: "text is required (1–20000 chars)." },
-      { status: 400 },
+      400,
     );
   }
   const htmlBody =
@@ -67,17 +105,17 @@ export async function POST(request: Request) {
     const { data, error } = await resend.emails.send({
       from: FROM_EMAIL,
       to: TO_EMAIL,
-      subject,
+      subject: cleanSubject,
       text,
       ...(htmlBody ? { html: htmlBody } : {}),
     });
     if (error) {
       console.error("Notify send rejected by Resend:", error);
-      return Response.json({ error: "send_failed", detail: error }, { status: 502 });
+      return jsonNoStore({ error: "send_failed" }, 502);
     }
-    return Response.json({ ok: true, id: data?.id ?? null });
+    return jsonNoStore({ ok: true, id: data?.id ?? null });
   } catch (err) {
     console.error("Notify send threw:", err);
-    return Response.json({ error: "send_threw" }, { status: 500 });
+    return jsonNoStore({ error: "send_threw" }, 500);
   }
 }
