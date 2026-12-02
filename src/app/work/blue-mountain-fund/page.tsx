@@ -25,7 +25,17 @@ export default function BlueMountainFundPage() {
       theme="fund"
     >
       <h1>Blue Mountain Fund: 175% CAGR, 3.02 Sharpe Trading Crypto</h1>
-      <p className="date">December 2026</p>
+      <p className="date">
+        December 2026 ·{" "}
+        <a
+          href="https://github.com/Steve8323/blue-mountain-controls"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open-source LSTM/GRU controls, 48-ch inputs &amp; backtester (GitHub,
+          MIT) →
+        </a>
+      </p>
 
       <p>
         Today I am announcing the <b>Blue Mountain Fund</b>, an independent
@@ -269,6 +279,162 @@ export default function BlueMountainFundPage() {
             </tbody>
           </table>
         </div>
+
+        <h3 id="architecture">Why standard architectures fail on these inputs</h3>
+        <aside data-n="5">
+          All seven Vanilla and Matched-Harness LSTM/GRU controls, the 48-channel
+          tokenizer, the US all-in NAV backtester, the full training/readout
+          harness, and locked 59-month logs (including <code>0.000e+00</code>{" "}
+          causality proofs) are open-sourced at{" "}
+          <a
+            href="https://github.com/Steve8323/blue-mountain-controls"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            github.com/Steve8323/blue-mountain-controls
+          </a>
+          . Only Blue Mountain&apos;s proprietary sequence encoder is withheld.
+        </aside>
+        <p>
+          A natural question is whether the 48 pre-2022 input channels and
+          training harness explain the entire result — whether you could drop in
+          any off-the-shelf sequence architecture and achieve comparable returns.
+          You cannot. To prove this directly, we evaluated seven standard PyTorch{" "}
+          <code>LSTM</code> and <code>GRU</code> controls on the exact same
+          48-channel strictly causal inputs and US all-in NAV backtester over the
+          locked 59-month walk-forward (Jan 2022 – Nov 2026, including strictly
+          blind 2026), across two tiers:<sup>5</sup>
+        </p>
+        <ul>
+          <li>
+            <b>Off-the-shelf PyTorch LSTM &amp; GRU fail net of costs and in blind
+            2026:</b> The 606K Vanilla LSTM extracts real gross alpha (+100.64%
+            CAGR / +1.72 Sharpe at 0 bp on All-26), confirming the 48 inputs
+            carry genuine signal — yet its 2.08×/day turnover burns All-26 down
+            to <b>−25.10% CAGR (−0.39 Sharpe)</b>, and even on the liquid Track B
+            tier (+15.39% CAGR / +1.15 Sharpe overall) it turns negative in
+            strictly blind 2026 (<b>−5.72% / −0.57 Sharpe</b>; −0.41 Sharpe on
+            BTC+ETH). Scaling Vanilla LSTM to 8.4M collapses into 94.8% net-long
+            buy-and-hold (<b>−4.44% CAGR / −0.21 Sharpe</b> on Track B), and
+            Vanilla GRU loses or stalls at both 600K and 8.4M (−40.33% and
+            −15.99% All-26; −1.67 and −0.39 blind 2026 Track B).
+          </li>
+          <li>
+            <b>Even inside Blue Mountain&apos;s exact training, loss, readout,
+            and continual-adaptation harness, LSTM &amp; GRU collapse:</b>{" "}
+            Swapping <i>only</i> the sequence encoder inside our identical
+            harness eliminates long-bias collapse, yet 610K Matched-Harness LSTM
+            tops out at just <b>+17.24% CAGR (+0.84 Sharpe, −43.35% MaxDD)</b> on
+            35% vol-targeted Track B, flips sharply negative in blind 2026 (
+            <b>−11.74% CAGR / −0.84 Sharpe</b>), and delivers only{" "}
+            <b>+5.83% CAGR (+0.51 Sharpe)</b> on BTC+ETH Track A. Scaling
+            Matched-Harness LSTM or GRU to 8.4M causes severe signal attenuation
+            (0.012 mean gross exposure and 0.5%–0.8% annualized volatility at
+            1×), earning just <b>+2.85% CAGR</b> (LSTM) and <b>+2.00% CAGR</b>{" "}
+            (GRU) even under 35% vol targeting.
+          </li>
+        </ul>
+        <p>
+          Over the exact same 59-month window, 48 inputs, and harness, Blue
+          Mountain&apos;s proprietary architecture at the matched 8.4M scale
+          delivers <b>+130.18% CAGR (+2.38 Sharpe)</b> on Track B and{" "}
+          <b>+95.94% CAGR (+2.16 Sharpe)</b> on Track A, scaling with Core-4 to{" "}
+          <b>+143.35% CAGR (+2.51 Sharpe; +117.69% / +1.98 Sharpe in blind
+          2026)</b>. Swap out Blue Mountain&apos;s architecture for a standard
+          LSTM or GRU and the strategy breaks down.
+        </p>
+
+        <div className="tablewrap">
+          <table aria-label="59-month architecture control benchmarks on identical 48-channel inputs (Jan 2022 – Nov 2026)">
+            <thead>
+              <tr>
+                <th>Architecture (Same 48 Inputs, 2022–2026)</th>
+                <th>Params</th>
+                <th>Track B CAGR / Sharpe</th>
+                <th>Track B Blind 2026</th>
+                <th>Track A (BTC+ETH) CAGR / Sharpe</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Vanilla LSTM 2L (1×, AdamW)</td>
+                <td>606K</td>
+                <td>+15.39% / +1.15</td>
+                <td className="neg">−5.72% / −0.57</td>
+                <td>+2.78% / +0.49</td>
+              </tr>
+              <tr>
+                <td>Vanilla GRU 2L (1×, AdamW)</td>
+                <td>593K</td>
+                <td>+3.11% / +0.29</td>
+                <td className="neg">−14.27% / −1.67</td>
+                <td className="neg">−0.57% / −0.09</td>
+              </tr>
+              <tr>
+                <td>Vanilla LSTM 4L (1×, AdamW)</td>
+                <td>8.41M</td>
+                <td className="neg">−4.44% / −0.21</td>
+                <td className="neg">−6.93% / −0.65</td>
+                <td>+0.22% / +0.07</td>
+              </tr>
+              <tr>
+                <td>Vanilla GRU 4L (1×, AdamW)</td>
+                <td>8.39M</td>
+                <td>+0.22% / +0.07</td>
+                <td className="neg">−1.93% / −0.39</td>
+                <td className="neg">−1.23% / −0.33</td>
+              </tr>
+              <tr>
+                <td>Matched-Harness LSTM 2L (35% vol-target)</td>
+                <td>610K</td>
+                <td>+17.24% / +0.84</td>
+                <td className="neg">−11.74% / −0.84</td>
+                <td>+5.83% / +0.51</td>
+              </tr>
+              <tr>
+                <td>Matched-Harness LSTM 4L (35% vol-target)</td>
+                <td>8.42M</td>
+                <td>+2.85% / +0.98</td>
+                <td>+0.48% / +1.19</td>
+                <td>+2.72% / +1.19</td>
+              </tr>
+              <tr>
+                <td>Matched-Harness GRU 4L (35% vol-target)</td>
+                <td>8.40M</td>
+                <td>+2.00% / +1.05</td>
+                <td>+1.07% / +0.79</td>
+                <td>+1.42% / +0.78</td>
+              </tr>
+              <tr className="hi">
+                <td>Blue Mountain 8.4M (matched size, 35% vt)</td>
+                <td>8.44M</td>
+                <td>+130.18% / +2.38</td>
+                <td>+68.56% / +1.44</td>
+                <td>+95.94% / +2.16</td>
+              </tr>
+              <tr className="hi">
+                <td>Blue Mountain Core-4 (59mo, 35% vt)</td>
+                <td>120.4M</td>
+                <td>+143.35% / +2.51</td>
+                <td>+117.69% / +1.98</td>
+                <td>+105.71% / +2.25</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="small">
+          All controls evaluated net of fees, real funding, and Almgren–Chriss
+          impact on Jan 2022 – Nov 2026 (at 1× raw sizing, Matched-Harness LSTM
+          2L / 4L and GRU 4L earn +5.28% / +0.86% / +0.54% CAGR on Track B vs.
+          +32.74% for Blue Mountain 8.4M and +35.24% for Core-4).{" "}
+          <a
+            href="https://github.com/Steve8323/blue-mountain-controls"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Inspect &amp; reproduce the open-source control suite on GitHub →
+          </a>
+        </p>
       </section>
 
       <section id="stats">

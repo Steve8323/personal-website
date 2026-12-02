@@ -36,6 +36,15 @@ export default function FundPage() {
                 cumulative Track B, 54.9× zero-survivorship BTC+ETH Track A).
               </p>
             </Link>
+            <a
+              href="https://github.com/Steve8323/blue-mountain-controls"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-block font-mono text-xs text-[var(--ink3)] underline decoration-[var(--line)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+            >
+              Open-source LSTM/GRU controls, 48-ch inputs &amp; backtester
+              (GitHub, MIT) →
+            </a>
           </li>
 
           <li className="py-5">
