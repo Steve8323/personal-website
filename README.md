@@ -19,7 +19,7 @@ Site runs at [http://localhost:3000](http://localhost:3000).
 - **Home (`/`)** — personal intro, writing, recommended reading (sorted by ranking), and personal list.
 - **Blog (`/blog`)** — personal Markdown posts (with `^[sidenote]` margin notes) managed via `/admin/posts` or seeded from `content/blog/*.md`.
 - **Readings (`/readings`)** — categorized reading list and personal list sorted top-to-bottom by Beli-style ratings, managed via `/admin/readings`.
-- **Work (`/work`)** — separate section featuring AI systems research (`fastest-inference`, including poetry & TVP benchmarks and the interactive decode latency calculator) and Blue Mountain Fund (`blue-mountain-fund`, with benchmark comparison side-linked to `vs-medallion-and-aschenbrenner`).
+- **Work (`/work`)** — separate section featuring AI systems research (`fastest-inference`, including poetry & TVP benchmarks and the interactive decode latency calculator; `pareto-benchmark`, the multi-frontier Llama 8B inference benchmark with interactive SVG Pareto curves) and Blue Mountain Fund (`blue-mountain-fund`, with benchmark comparison side-linked to `vs-medallion-and-aschenbrenner`).
 - **Contact (`/contact`)** — honeypot- and rate-limit-protected contact form backed by `/api/contact` via Resend (no personal email exposed client-side).
 
 ## Security

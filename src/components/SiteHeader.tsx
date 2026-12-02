@@ -9,7 +9,10 @@ const PERSONAL_LINKS = [
   { href: "/readings", label: "Readings" },
 ];
 
-const WORK_LINKS = [{ href: "/contact", label: "Contact" }];
+const WORK_LINKS = [
+  { href: "/work/pareto-benchmark", label: "Benchmark" },
+  { href: "/contact", label: "Contact" },
+];
 
 export default function SiteHeader() {
   const pathname = usePathname() || "/";

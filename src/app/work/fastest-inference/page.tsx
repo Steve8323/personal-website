@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import WorkArticleShell from "@/components/work/WorkArticleShell";
 import ImpactCalculator from "@/components/work/ImpactCalculator";
 import PoemTabs from "@/components/work/PoemTabs";
@@ -25,7 +26,11 @@ export default function FastestInferencePage() {
           rel="noopener noreferrer"
         >
           Code &amp; docs on GitHub (MIT) →
-        </a>
+        </a>{" "}
+        ·{" "}
+        <Link href="/work/pareto-benchmark">
+          Pareto Benchmark →
+        </Link>
       </p>
 
       <aside data-n="1">
@@ -854,6 +859,15 @@ export default function FastestInferencePage() {
         </span>
         <span className="arrow">→</span>
       </a>
+
+      <Link className="impact-link" href="/work/pareto-benchmark">
+        <span>
+          <b>The Llama 8B Inference Pareto Benchmark:</b> concurrency (1–64
+          users), per-token fidelity, context (1K–64K), and how to push any
+          frontier on GitHub.
+        </span>
+        <span className="arrow">→</span>
+      </Link>
     </WorkArticleShell>
   );
 }

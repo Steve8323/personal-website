@@ -48,6 +48,24 @@ export default function WorkPage() {
                 Open-source code &amp; docs (GitHub, MIT) →
               </a>
             </li>
+            <li className="py-5">
+              <Link href="/work/pareto-benchmark" className="group block">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="text-base font-medium text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+                    The Llama 8B Inference Pareto Benchmark
+                  </h3>
+                  <span className="shrink-0 font-mono text-xs text-[var(--ink3)]">
+                    Dec 2026
+                  </span>
+                </div>
+                <p className="mt-1 text-sm leading-6 text-[var(--ink2)]">
+                  Multi-frontier competition for Llama 3.1 8B on 1× B300 across
+                  concurrency (1–64 users), per-token fidelity, context length
+                  (1K–64K), entropy, TTFT, and VRAM — push any curve to earn an
+                  entry on GitHub.
+                </p>
+              </Link>
+            </li>
           </ul>
         </section>
 

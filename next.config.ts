@@ -126,6 +126,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/work/inference-speedrun",
+        destination: "/work/pareto-benchmark",
+        permanent: true,
+      },
+      {
         source: "/team",
         destination: "/work",
         permanent: true,
