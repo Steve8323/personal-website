@@ -19,12 +19,14 @@ export default function WorkArticleShell({
   trackLabel,
   backHref = "/work",
   backLabel = "← Research",
+  theme = "default",
   children,
 }: {
   toc?: TocItem[];
   trackLabel?: string;
   backHref?: string;
   backLabel?: string;
+  theme?: "default" | "fund";
   children: React.ReactNode;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -152,7 +154,7 @@ export default function WorkArticleShell({
   return (
     <div
       ref={rootRef}
-      className={`work-article-page ${hasToc ? "has-toc" : ""}`}
+      className={`work-article-page ${hasToc ? "has-toc" : ""} ${theme === "fund" ? "theme-fund" : ""}`}
     >
       <div className="work-article-topbar">
         <Link href={backHref} prefetch={true} className="work-back-link">

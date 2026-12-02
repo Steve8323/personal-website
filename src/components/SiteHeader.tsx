@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "./ThemeToggle";
@@ -75,8 +76,15 @@ export default function SiteHeader() {
       ? "· research"
       : "";
 
+  useEffect(() => {
+    document.documentElement.classList.toggle("theme-fund", isFund);
+    return () => {
+      document.documentElement.classList.remove("theme-fund");
+    };
+  }, [isFund]);
+
   return (
-    <header className="relative h-16 bg-[var(--bg)]">
+    <header className={`relative h-16 bg-[var(--bg)]${isFund ? " theme-fund" : ""}`}>
       <div className="mx-auto flex h-full max-w-3xl items-center justify-between gap-4 px-6">
         <Link
           href="/"
@@ -92,7 +100,9 @@ export default function SiteHeader() {
           <span>steve hou</span>
           <span
             aria-hidden={!brandSuffix || undefined}
-            className={`overflow-hidden whitespace-nowrap font-normal text-[var(--ink3)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`overflow-hidden whitespace-nowrap font-normal transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isFund ? "text-[var(--accent)]" : "text-[var(--ink3)]"
+            } ${
               brandSuffix
                 ? "ml-1.5 max-w-[10rem] opacity-100"
                 : "ml-0 max-w-0 opacity-0"

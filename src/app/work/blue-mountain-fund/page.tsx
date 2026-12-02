@@ -22,6 +22,7 @@ export default function BlueMountainFundPage() {
       trackLabel="Blue Mountain Fund · Quantitative Trading"
       backHref="/fund"
       backLabel="← Fund"
+      theme="fund"
     >
       <h1>Blue Mountain Fund: 175% CAGR, 3.02 Sharpe Trading Crypto</h1>
       <p className="date">December 2026</p>

@@ -14,6 +14,7 @@ export default function VsMedallionAndAschenbrennerPage() {
       trackLabel="Blue Mountain Fund · Quantitative Trading"
       backHref="/fund"
       backLabel="← Fund"
+      theme="fund"
     >
       <h1>Vs. Medallion, Millennium &amp; Situational Awareness LP</h1>
       <p className="date">

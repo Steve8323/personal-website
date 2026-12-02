@@ -29,7 +29,7 @@ export default function PersistentHeroShell({
           : null;
 
   return (
-    <div className="site-container">
+    <div className={`site-container${active === "fund" ? " theme-fund" : ""}`}>
       <FrontPageHero active={active} />
       {children}
     </div>

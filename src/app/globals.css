@@ -16,6 +16,7 @@
   --accent-dim: #74B995;
   --accent-soft: #EAF5EE;
   --code-ink: #175938;
+  --fund-accent: #1D5FB8;
   --violet: #6D66D9;
   --neg: #C84B39;
   --amber: #B7791F;
@@ -37,6 +38,7 @@
     --accent-dim: #2B7550;
     --accent-soft: #0A1711;
     --code-ink: #CBE3D5;
+    --fund-accent: #4A9BF5;
     --violet: #8C87F0;
     --neg: #E07A6A;
     --amber: #E5B85B;
@@ -57,9 +59,49 @@ html.dark {
   --accent-dim: #2B7550;
   --accent-soft: #0A1711;
   --code-ink: #CBE3D5;
+  --fund-accent: #4A9BF5;
   --violet: #8C87F0;
   --neg: #E07A6A;
   --amber: #E5B85B;
+}
+
+/* Blue Mountain Fund section theme (alpine cobalt blue) */
+.theme-fund,
+html.theme-fund {
+  --accent: #1D5FB8;
+  --accent-dim: #73A5E6;
+  --accent-soft: #EAF2FC;
+  --code-ink: #16478C;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light).theme-fund,
+  :root:not(.light) .theme-fund {
+    --accent: #4A9BF5;
+    --accent-dim: #2E64A8;
+    --accent-soft: #0A1526;
+    --code-ink: #C5DEF8;
+  }
+}
+
+html.dark.theme-fund,
+html.dark .theme-fund {
+  --accent: #4A9BF5;
+  --accent-dim: #2E64A8;
+  --accent-soft: #0A1526;
+  --code-ink: #C5DEF8;
+}
+
+.theme-fund ::selection,
+html.theme-fund ::selection {
+  background: #1D4E96;
+  color: #fff;
+}
+
+.theme-fund .work-track-badge {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-dim);
 }
 
 @theme inline {

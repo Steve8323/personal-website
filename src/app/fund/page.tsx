@@ -8,10 +8,11 @@ export const metadata: Metadata = {
 
 export default function FundPage() {
   return (
-    <div className="page-reveal mt-12 flex flex-col gap-12">
+    <div className="theme-fund page-reveal mt-12 flex flex-col gap-12">
       <section>
         <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--ink3)]">
-          Blue Mountain Fund · Quantitative Trading
+          <span className="text-[var(--accent)]">Blue Mountain Fund</span> ·
+          Quantitative Trading
         </h2>
 
         <ul className="mt-4 divide-y divide-[var(--line)]">

@@ -13,8 +13,11 @@ export default function FrontPageHero({
   const base =
     "font-bold underline decoration-2 underline-offset-4 transition-colors duration-300 ease-out";
   const landing = `${base} text-[var(--ink)] decoration-[var(--ink)]/45 hover:text-[var(--accent)] hover:decoration-[var(--accent)]`;
+  const landingFund = `${base} text-[var(--ink)] decoration-[var(--ink)]/45 hover:text-[var(--fund-accent)] hover:decoration-[var(--fund-accent)]`;
   const activeStyle = `${base} text-[var(--accent)] decoration-[var(--accent)]`;
+  const activeFundStyle = `${base} text-[var(--fund-accent)] decoration-[var(--fund-accent)]`;
   const inactiveStyle = `${base} text-[var(--ink3)] decoration-[var(--line)] hover:text-[var(--ink)] hover:decoration-[var(--ink)]/50`;
+  const inactiveFundStyle = `${base} text-[var(--ink3)] decoration-[var(--line)] hover:text-[var(--fund-accent)] hover:decoration-[var(--fund-accent)]/60`;
 
   return (
     <section>
@@ -57,7 +60,11 @@ export default function FrontPageHero({
           scroll={false}
           aria-current={isFund ? "page" : undefined}
           className={
-            isLanding ? landing : isFund ? activeStyle : inactiveStyle
+            isLanding
+              ? landingFund
+              : isFund
+                ? activeFundStyle
+                : inactiveFundStyle
           }
         >
           my fund
