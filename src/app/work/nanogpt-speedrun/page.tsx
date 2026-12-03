@@ -3,46 +3,44 @@ import WorkArticleShell, { type TocItem } from "@/components/work/WorkArticleShe
 
 const PR_URL = "https://github.com/KellerJordan/modded-nanogpt/pull/416";
 const REPO_URL = "https://github.com/Steve8323/modded-nanogpt-sota";
-const FORK_COMMIT_URL =
-  "https://github.com/Steve8323/modded-nanogpt/blob/92b9ad6";
 
 export const metadata: Metadata = {
   title: "The NanoGPT Record · Steve Hou",
   description:
-    "Modded-NanoGPT Track-1 Short in 29.46 seconds on 8×H100 (PR #416) using stratified lookup-table softmax, a short end-of-run cooldown, and H100 kernel cleanups.",
+    "Training GPT-2 to target accuracy in 29.46 seconds on 8 H100 GPUs (PR #416), roughly half a second faster than the previous Modded-NanoGPT record.",
 };
 
 const TOC: TocItem[] = [
   { id: "results", label: "Results" },
-  { id: "stratified-cplm", label: "Stratified Softmax" },
+  { id: "word-prediction", label: "Faster Word Prediction" },
   { id: "cooldown", label: "End-of-Run Cooldown" },
-  { id: "kernels", label: "Kernel Cleanups" },
-  { id: "systems", label: "Systems & Overlap" },
-  { id: "reproduce", label: "Reproduce & Logs" },
+  { id: "gpu-work", label: "Removing Wasted GPU Work" },
+  { id: "parallel-work", label: "Background Work in Parallel" },
+  { id: "reproduce", label: "Code & Run Logs" },
 ];
 
 const OFFICIAL_RUNS = [
-  { run: "r1_cand0 (C2)", time: "29.463", loss: "3.2763" },
-  { run: "r1_cand1 (C2)", time: "29.399", loss: "3.2778" },
-  { run: "r1_cand2 (C2)", time: "29.414", loss: "3.2841" },
-  { run: "r2_cand0 (C2)", time: "29.558", loss: "3.2822" },
-  { run: "r2_cand1 (C2)", time: "29.490", loss: "3.2782" },
-  { run: "r2_cand2 (C2)", time: "29.457", loss: "3.2758" },
-  { run: "r3_cand0 (C2)", time: "29.999", loss: "3.2756" },
-  { run: "r3_cand1 (C2)", time: "29.530", loss: "3.2771" },
-  { run: "r3_cand2 (C2)", time: "29.472", loss: "3.2787" },
-  { run: "r4_cand0 (C2)", time: "29.536", loss: "3.2790" },
-  { run: "r4_cand1 (C2)", time: "29.491", loss: "3.2781" },
-  { run: "r4_cand2 (C2)", time: "29.382", loss: "3.2821" },
-  { run: "w1_r1 (C3)", time: "29.430", loss: "3.2773" },
-  { run: "w1_r2 (C3)", time: "29.387", loss: "3.2779" },
-  { run: "w1_r3 (C3)", time: "29.354", loss: "3.2752" },
-  { run: "w1_r4 (C3)", time: "29.354", loss: "3.2791" },
-  { run: "w1_r5 (C3)", time: "29.343", loss: "3.2778" },
-  { run: "w1_r6 (C3)", time: "29.353", loss: "3.2794" },
-  { run: "w1_r7 (C3)", time: "29.341", loss: "3.2750" },
-  { run: "w1_r8 (C3)", time: "29.364", loss: "3.2760" },
-  { run: "r1_cand0 (C1)", time: "29.612", loss: "3.2793" },
+  { run: "Batch 2 · Run 1", time: "29.463", loss: "3.2763" },
+  { run: "Batch 2 · Run 2", time: "29.399", loss: "3.2778" },
+  { run: "Batch 2 · Run 3", time: "29.414", loss: "3.2841" },
+  { run: "Batch 2 · Run 4", time: "29.558", loss: "3.2822" },
+  { run: "Batch 2 · Run 5", time: "29.490", loss: "3.2782" },
+  { run: "Batch 2 · Run 6", time: "29.457", loss: "3.2758" },
+  { run: "Batch 2 · Run 7", time: "29.999", loss: "3.2756" },
+  { run: "Batch 2 · Run 8", time: "29.530", loss: "3.2771" },
+  { run: "Batch 2 · Run 9", time: "29.472", loss: "3.2787" },
+  { run: "Batch 2 · Run 10", time: "29.536", loss: "3.2790" },
+  { run: "Batch 2 · Run 11", time: "29.491", loss: "3.2781" },
+  { run: "Batch 2 · Run 12", time: "29.382", loss: "3.2821" },
+  { run: "Batch 3 · Run 1", time: "29.430", loss: "3.2773" },
+  { run: "Batch 3 · Run 2", time: "29.387", loss: "3.2779" },
+  { run: "Batch 3 · Run 3", time: "29.354", loss: "3.2752" },
+  { run: "Batch 3 · Run 4", time: "29.354", loss: "3.2791" },
+  { run: "Batch 3 · Run 5", time: "29.343", loss: "3.2778" },
+  { run: "Batch 3 · Run 6", time: "29.353", loss: "3.2794" },
+  { run: "Batch 3 · Run 7", time: "29.341", loss: "3.2750" },
+  { run: "Batch 3 · Run 8", time: "29.364", loss: "3.2760" },
+  { run: "Batch 1 · Run 1", time: "29.612", loss: "3.2793" },
 ];
 
 export default function NanoGptSpeedrunPage() {
@@ -50,7 +48,8 @@ export default function NanoGptSpeedrunPage() {
     <WorkArticleShell toc={TOC} trackLabel="Leaf Labs · AI Research">
       <h1>The NanoGPT Record</h1>
       <p className="sub">
-        Modded-NanoGPT Track-1 Short in 29.46 seconds on 8×H100 (PR #416)
+        Training GPT-2 to target accuracy in 29.46 seconds on 8 H100 GPUs (PR
+        #416)
       </p>
       <p className="date">
         December 2026 ·{" "}
@@ -59,61 +58,61 @@ export default function NanoGptSpeedrunPage() {
         </a>{" "}
         ·{" "}
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
-          Standalone repo &amp; ablations (MIT) →
+          Full code &amp; ablation logs (MIT) →
         </a>
       </p>
 
       <section id="results">
         <aside data-n="1">
-          Run on 8×H100 80GB HBM3 on Modal with default settings (no environment
-          flags, no extra compiler flags, and no dropped runs).
+          Every run used 8 H100 GPUs on Modal with default settings, no special
+          compiler flags, and no dropped runs.
         </aside>
         <p>
-          In{" "}
           <a
             href="https://github.com/KellerJordan/modded-nanogpt"
             target="_blank"
             rel="noopener noreferrer"
           >
             Modded-NanoGPT Track-1 Short
-          </a>
-          , the goal is to train a 124M GPT-2 model on FineWeb across 8 H100s
-          until validation loss is statistically below <b>3.28</b> (
-          <code>p &lt; 0.01</code>).
+          </a>{" "}
+          is a speedrun benchmark: train a 124-million-parameter GPT-2 language
+          model from scratch on web text across 8 H100 GPUs until its validation
+          loss lands statistically below <b>3.28</b> (<code>p &lt; 0.01</code>).
         </p>
         <p>
-          Building on <code>PR #414</code> (29.86 s), I submitted{" "}
+          Building on the previous fastest submission (PR #414, 29.86 seconds),
+          I submitted{" "}
           <a href={PR_URL} target="_blank" rel="noopener noreferrer">
             PR #416
           </a>
-          . Across 21 unseeded runs, training averages <b>29.46 seconds</b> with
-          validation loss safely below the target (<code>p = 0.0012</code>) and
-          about 1.3 GB less reserved GPU memory.<sup>1</sup> On the same box
-          interleaved directly against <code>PR #414</code>, it ran roughly 0.4
-          to 0.6 seconds faster depending on warmup. The full breakdown is in
-          the chart and table below.
+          . Across 21 unseeded runs, training averages <b>29.46 seconds</b>{" "}
+          while clearing the 3.28 target (<code>p = 0.0012</code>) and using
+          about 1.3 GB less reserved GPU memory.<sup>1</sup> Run back-to-back
+          against PR #414 on the same machine, it was roughly half a second
+          faster. All detailed numbers are in the charts and tables below.
         </p>
 
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/work/img/nanogpt-cert-summary.png"
-            alt="Paired 8xH100 certification showing -414.5 ms speed delta vs PR #414 and 14/14 held-out seeds below 3.28."
+            alt="Paired 8xH100 speed comparison against PR #414 and 14 held-out validation losses below 3.28."
             width={2992}
             height={1188}
           />
           <figcaption>
-            Earlier paired check of the same training code before trimming the
-            PR diff. Left: two same-node pairs against PR #414. Right: 14
-            held-out seeds below 3.28. Official PR #416 unseeded runs are in the
-            table below. Click any figure to zoom.
+            Earlier paired check of the same training setup before trimming the
+            PR diff. Left: two back-to-back comparisons against PR #414 on the
+            same machine. Right: 14 held-out seeds all landing below 3.28. The
+            21 official PR #416 runs are in the tables below. Click any figure
+            to zoom.
           </figcaption>
         </figure>
 
         <aside data-n="2">
-          Cloud H100 nodes drift by a couple hundred milliseconds as they warm
-          up, so we interleaved untouched <code>PR #414</code> and our branch on
-          the same node to measure the speedup cleanly.
+          Cloud H100 machines drift by a couple hundred milliseconds as they
+          warm up, so we alternated runs of PR #414 and our branch on the exact
+          same node to measure the true speedup.
         </aside>
         <div className="tablewrap">
           <table>
@@ -135,35 +134,35 @@ export default function NanoGptSpeedrunPage() {
                 <td>0.00122 (13/16)</td>
               </tr>
               <tr>
-                <td>PR #414 interleaved on our node (C2)</td>
+                <td>PR #414 interleaved on our node</td>
                 <td>4</td>
                 <td>30.103 ± 0.385 s</td>
                 <td>3.27725 ± 0.00108</td>
                 <td>0.00729 (4/4)</td>
               </tr>
               <tr className="hi">
-                <td>PR #416, all unseeded runs (C1 + C2 + C3)</td>
+                <td>PR #416, all unseeded runs</td>
                 <td>21</td>
                 <td>29.463 ± 0.146 s</td>
                 <td>3.27819 ± 0.00238</td>
                 <td>0.00116 (18/21)</td>
               </tr>
               <tr>
-                <td>PR #416, same-node interleaved (C2)</td>
+                <td>PR #416, same-node interleaved</td>
                 <td>12</td>
                 <td>29.516 ± 0.162 s</td>
                 <td>3.27875 ± 0.00271</td>
                 <td>0.0692 (9/12)</td>
               </tr>
               <tr className="hi">
-                <td>PR #416, second container (C3)</td>
+                <td>PR #416, follow-up batch</td>
                 <td>8</td>
                 <td>29.366 ± 0.030 s</td>
                 <td>3.27721 ± 0.00167</td>
                 <td>0.00109 (8/8)</td>
               </tr>
               <tr>
-                <td>Earlier held-out sweep (same code)</td>
+                <td>Earlier held-out sweep (same math)</td>
                 <td>14</td>
                 <td>−414.5 ms (2 pairs)</td>
                 <td>3.27748 ± 0.00108</td>
@@ -182,57 +181,50 @@ export default function NanoGptSpeedrunPage() {
         </p>
       </section>
 
-      <section id="stratified-cplm">
-        <h2 className="section-head">
-          1. Stratified Softmax with a Lookup Table
-        </h2>
+      <section id="word-prediction">
+        <h2 className="section-head">1. A Better Shortcut for Predicting Words</h2>
         <aside data-n="3">
-          This change only applies to the last third of Stage 2 (125 steps right
-          before training switches to the full 50k vocabulary).
+          This change only applies to the last 125 shortcut steps right before
+          training switches over to scoring the full 50,000-word vocabulary.
         </aside>
         <p>
-          Most of the speedup comes from how the last 125 sampled-softmax steps
-          compute the output layer.<sup>3</sup> In <code>PR #414</code>, those
-          steps approximate the 50k-word vocabulary using 24k unweighted
-          candidates across a 49k-token batch. That causes two issues: summing
-          unweighted probabilities over less than half the vocabulary biases the
-          loss right before full-vocabulary training starts, and the large batch
-          pushes the backward pass past a row threshold where it switches from
-          exact matrix multiplies to noisy 1-in-4 row sampling.
+          At every training step, the model predicts the next word out of a
+          50,000-word vocabulary. Scoring all 50,000 words on every step is
+          expensive, so for most of training NanoGPT takes a shortcut: it scores
+          a smaller subset of words (the right answer plus a sample of other
+          words) and only switches to the full vocabulary near the end.
+          <sup>3</sup>
         </p>
         <p>
-          Importance-weighted sampling (from <code>PR #403</code>) fixes the
-          bias by keeping common words exact and upweighting a random sample of
-          rare words. The catch is that NanoGPT&apos;s cross-entropy kernel gets
-          its speed from a 256-entry FP8 lookup table in shared memory. Because
-          each logit is a single 8-bit FP8 value, the kernel only computes the
-          exponential on 256 possible inputs and looks up the rest. Giving every
-          token its own weight breaks that lookup table and adds extra memory
-          reads.
+          Right before that switch, the previous record scored about 24,000
+          words per step without correcting for the 26,000 words it skipped.
+          That caused two problems. First, ignoring half the vocabulary skewed
+          the model&apos;s probability estimates right before full-vocabulary
+          training began. Second, because each training batch was large, the
+          backward pass also dropped down to a rough 1-in-4 approximation when
+          updating the output weights, adding extra noise.
         </p>
         <p>
-          In{" "}
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/stratified_softmax.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            stratified_softmax.py
-          </a>{" "}
-          and{" "}
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/cplm.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            perf/kernels/cplm.py
-          </a>
-          , we split the batch into two smaller chunks and halve the candidate
-          width to 12,288 tokens, organized into two clean halves. The first
-          half holds exact tokens (every target in the chunk, the copy token,
-          and the most frequent words) at weight 1. The second half is a uniform
-          random sample of the remaining vocabulary, all sharing one single tail
-          weight (about 7.19).
+          A well-known way to fix skewed probabilities is importance weighting
+          (used in PR #403): keep common words exact and upweight a random
+          sample of rare words to stand in for the ones you skipped. The catch
+          is that NanoGPT&apos;s scoring step is only fast because it
+          precomputes a tiny 256-value lookup table so the GPU does not have to
+          recompute slow exponential math for every word. Giving each word its
+          own individual weight breaks that lookup table.
+        </p>
+        <p>
+          Our fix is simple. We split each batch into two smaller halves and cut
+          the word list in half (down to about 12,000 words), organized into two
+          clean groups. The first half holds every correct answer in the batch
+          plus the most common words, all scored with exact weight 1. The second
+          half is a uniform random sample of the remaining rarer words, all
+          sharing a single correction weight (about 7.2). Because the entire
+          second half shares one weight instead of thousands of different ones,
+          the fast 256-value lookup table still works with almost no overhead.
+          And because each batch half is small enough to stay on exact weight
+          updates, we eliminate the 1-in-4 approximation while running at half
+          the width.
         </p>
 
         <figure>
@@ -240,29 +232,29 @@ export default function NanoGptSpeedrunPage() {
             className="diag"
             viewBox="0 0 860 305"
             role="img"
-            aria-label="Contiguous 8-aligned stratified candidate layout feeding dual 256-entry FP8 LUT CUDA cross-entropy kernel and exact dense dW"
+            aria-label="Splitting the 50,000-word prediction step into two smaller batch halves with exact common words and one shared correction weight for rare words"
           >
             <text x="20" y="26" className="ok">
-              Stage-2c Microbatch (T = 49,152 rows) → 2 × 24,576-row chunks @ P = 12,288
+              Splitting the final shortcut steps into two smaller, narrower halves
             </text>
             <text x="20" y="45" className="m">
-              Zero per-column HBM weight reads · Only 2 scalar floats per chunk: (num_exact, tail_w = 7.1875)
+              One shared correction weight keeps the fast lookup table intact while cutting width in half
             </text>
 
             <rect x="20" y="64" width="405" height="50" rx="5" fill="#0F261B" stroke="#3FAE74" strokeWidth="1.5" />
             <text x="34" y="85" className="ok">
-              Exact Columns [0 .. num_exact − 1]  (6,144, % 8 == 0)
+              First Half: Exact Words (6,144)
             </text>
             <text x="34" y="103" className="m">
-              All chunk targets + &lt;copy&gt; (50257) + O(V) argpartition top-freq · weight = 1.0
+              Every answer in the batch + most common words (weight = 1.0)
             </text>
 
             <rect x="430" y="64" width="410" height="50" rx="5" fill="#181833" stroke="#8C87F0" strokeWidth="1.5" />
             <text x="444" y="85" fill="#B6B2FF" fontWeight="600">
-              Tail Columns [num_exact .. 12,287]  (6,144 uniform w/o repl.)
+              Second Half: Random Rare Words (6,144)
             </text>
             <text x="444" y="103" className="m">
-              Horvitz–Thompson scalar tail_w = (50304 − 6144) / 6144 = 7.1875
+              Uniform random sample of remaining words (shared weight = 7.19)
             </text>
 
             <line x1="220" y1="114" x2="220" y2="142" stroke="#3FAE74" strokeWidth="1.5" />
@@ -270,284 +262,178 @@ export default function NanoGptSpeedrunPage() {
 
             <rect x="20" y="142" width="820" height="72" rx="6" fill="#0C141E" stroke="#2A3C4E" strokeWidth="1.3" />
             <text x="34" y="164" className="ok">
-              stratified_cplm_ce_fwd_bwd_lut_kernel (every 8-byte uint2 load is 100% exact OR 100% tail)
+              Fast 256-Value Lookup-Table Scoring
             </text>
             <text x="34" y="184">
-              Pass 1 (Z):   thread_sum += (idx &lt; num_exact) ? csum : (csum * tail_w)      [1 branch / 8 logits]
+              First half uses the normal table (exact weight 1.0)
             </text>
             <text x="34" y="203">
-              Pass 2 (dZ):  gl = (idx &lt; num_exact) ? lut_g_lane : lut_gt_lane             [2 × 256-entry E5M2 SMEM LUTs]
+              Second half uses the same table scaled by one shared number (7.19)
             </text>
 
             <line x1="430" y1="214" x2="430" y2="238" stroke="#E5B85B" strokeWidth="1.5" />
 
             <rect x="20" y="238" width="430" height="50" rx="5" fill="#1C190F" stroke="#E5B85B" strokeWidth="1.3" />
             <text x="34" y="259" fill="#E5B85B" fontWeight="600">
-              Chunk rows = 24,576 &lt; MIN_ROWS (32,768) → Exact Dense dW
+              Smaller Batch Halves = Exact Weight Updates
             </text>
             <text x="34" y="277" className="m">
-              Two 2× narrower [24576, 12288] FP8 GEMMs; zero 1-in-4 dW sampling noise
+              Drops the noisy 1-in-4 approximation while running at half width
             </text>
 
             <line x1="450" y1="263" x2="478" y2="263" stroke="#3FAE74" strokeWidth="1.5" />
 
             <rect x="478" y="238" width="362" height="50" rx="5" fill="#0F261B" stroke="#3FAE74" strokeWidth="1.3" />
             <text x="492" y="259" className="ok">
-              Fused sampled_densify2 (BLOCK_R=64, V=128, nw=8)
+              Single Combined Write-Back
             </text>
             <text x="492" y="277" className="m">
-              Scatter-adds chunk0 + chunk1 straight into [D, 50304] bf16
+              Both halves merge directly into the full 50,000-word update
             </text>
           </svg>
           <figcaption>
-            Keeping the exact/tail split on an 8-element boundary preserves the
-            256-entry lookup table while keeping each chunk small enough for
-            exact head gradients.
+            Keeping all rare sampled words in one contiguous half with a single
+            shared weight preserves the fast lookup table, while halving the
+            batch size keeps output weight updates exact.
           </figcaption>
         </figure>
 
         <p>
-          Rounding the split point to a multiple of 8 means every vectorized
-          load in the GPU kernel is either all exact or all tail, so the kernel
-          keeps its fast lookup table using two 256-entry gradient tables in
-          shared memory and just two extra floats per chunk. Splitting the batch
-          in two also drops each chunk below the row-sampling cutoff, so the
-          head backward pass stays exact while running at half the width, and
-          both chunks scatter-add into the full gradient tensor in one pass.
-        </p>
-        <p>
-          We tried an even narrower 3-chunk split first, which was slightly
-          faster, but the larger tail weight added too much variance. The
-          2-chunk split beat it on every paired seed while still saving nearly
-          200 ms in Stage 2c.
+          We also tested splitting into three even narrower pieces, which ran
+          slightly faster, but sampling fewer rare words forced a much larger
+          correction weight (nearly 15×) and made training noisier. Keeping two
+          halves beat three pieces on every paired test run while still saving
+          nearly 200 milliseconds.
         </p>
 
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/work/img/nanogpt-chunking-win.png"
-            alt="Paired 6-seed comparison showing 2 chunks at 12,288 width beating 3 chunks at 8,192 width on all 6 seeds."
+            alt="Paired 6-seed comparison showing 2 halves beating 3 thirds on every seed."
             width={2596}
             height={1122}
           />
           <figcaption>
-            Paired 6-seed comparison of Stage 2c chunk shapes. Cutting the tail
-            weight in half with 2 chunks at width 12,288 improved validation
-            loss on every seed.
+            Six paired seeds comparing two halves against three narrower pieces.
+            Cutting the correction weight in half improved validation loss on
+            every seed.
           </figcaption>
         </figure>
       </section>
 
       <section id="cooldown">
-        <h2 className="section-head">2. End-of-Run Learning Rate Cooldown</h2>
+        <h2 className="section-head">2. Cooling the Learning Rate at the End</h2>
         <p>
-          In <code>PR #414</code>, the learning rate flattens out at 0.30 for
-          the final 20 steps, right when the input and output embeddings untie
-          and the batch size drops. In{" "}
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/schedule.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            schedule.py
-          </a>
-          , we leave the earlier schedule untouched and linearly cool the
-          learning rate from 0.30 down to 0.18 over just those last 20 steps,
-          lowering final validation loss slightly at zero runtime cost.
+          In PR #414, the learning rate flattens out at 30% of its peak for the
+          final 20 steps of training, right when the input and output word
+          tables separate and the batch size drops sharply. Leaving the earlier
+          schedule untouched and gently tapering the learning rate from 30% down
+          to 18% over those last 20 steps nudges final validation loss lower at
+          no runtime cost.
         </p>
       </section>
 
-      <section id="kernels">
-        <h2 className="section-head">3. Six Kernel Cleanups</h2>
+      <section id="gpu-work">
+        <h2 className="section-head">3. Removing Wasted GPU Work</h2>
         <aside data-n="4">
-          Every kernel change was checked individually on a single H100 for
-          numerical parity before going into the 8-GPU runs.
+          Every change here produces numerically identical math and was tested
+          on its own before going into the full 8-GPU runs.
         </aside>
         <p>
-          The rest of our own speedup comes from six lossless kernel fixes:
-          <sup>4</sup>
+          The rest of our speedup came from six cleanups that do the exact same
+          math with fewer trips to GPU memory:<sup>4</sup>
         </p>
         <ul>
           <li>
-            <b>Fused transpose and scatter</b> (
-            <a
-              href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/sampled_cross_entropy.py`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              sampled_cross_entropy.py
-            </a>
-            ): On sampled-head steps, <code>PR #414</code> wrote gradients out,
-            transposed them in a second kernel, and scattered them into the full
-            vocabulary in a third. We fused the transpose and scatter in
-            registers, dropping the intermediate buffer and extra launch.
+            <b>Combining three memory passes into one:</b> During the
+            word-shortcut steps, the old code saved updates to memory, reshaped
+            them in a second pass, and placed them into the full vocabulary in a
+            third. Doing the reshape and placement in one step cuts out an extra
+            memory round-trip on over half of training.
           </li>
           <li>
-            <b>Merged head-gradient passes</b> (
-            <a
-              href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/sampled_head.py`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              sampled_head.py
-            </a>
-            ): Combined the negative-target gradient pass, the copy-token
-            gradient pass, and the counter increment into one kernel so
-            activations are read from memory once instead of twice, skipping
-            unused prefix loads when their weight is zero.
+            <b>Reading layer outputs once instead of twice:</b> Two small
+            bookkeeping updates at the end of each output step were reading the
+            same layer outputs back to back, followed by a separate step-counter
+            update. Merging them reads the data once and skips unused lookups.
           </li>
           <li>
-            <b>Separate tile sizes for copy attention</b> (
-            <a
-              href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/cplm.py`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              cplm.py
-            </a>
-            ): Forward and query-gradient passes loop over keys, so wider key
-            tiles cut inner loop overhead. The key-gradient pass parallelizes
-            over keys instead, so keeping its narrower tiles preserves GPU
-            utilization.
+            <b>Matching block sizes to each direction of copy-attention:</b> The
+            forward pass and backward pass of the copy-attention layer split
+            work across the GPU differently. Giving each direction its own block
+            shape reduces loop overhead in one direction without leaving cores
+            idle in the other.
           </li>
           <li>
-            <b>MoE routing parallelism and memory cache cleanup</b> (
-            <a
-              href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/moe_mlp.py`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              moe_mlp.py
-            </a>
-            ): Smaller dispatch blocks expose more parallel work during
-            token-to-expert routing, higher warp counts hide memory latency in
-            the backward gather/combine kernels, and local MoE FP8 refresh now
-            skips writing an unused transposed copy.
+            <b>Spreading expert-routing work more evenly:</b> The model routes
+            words to small specialized sub-networks in several layers. Breaking
+            that routing step into smaller pieces gives more GPU cores work at
+            once, and skipping an unused duplicate copy saves memory bandwidth.
           </li>
           <li>
-            <b>Sequential backward on wide attention heads</b> (
-            <a
-              href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/qkv_rope.py`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              qkv_rope.py
-            </a>
-            ): The two widest attention layers held Q, K, and V in registers all
-            at once and spilled to local memory. Processing Q, K, and V one
-            after another cuts live registers roughly in half, removes the
-            spills, and keeps bit-identical FP8 outputs.
+            <b>Avoiding on-chip memory overflow on the widest layers:</b> Two
+            attention layers are twice as wide as the rest, and updating all
+            three of their projections simultaneously overflowed fast on-chip
+            memory into slower memory. Updating those three pieces one after
+            another fits cleanly on-chip with identical results.
           </li>
           <li>
-            <b>One-character threshold fix in the optimizer</b> (
-            <a
-              href={`${FORK_COMMIT_URL}/track_1_short/optim/anvil.py`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              anvil.py
-            </a>
-            ): The MoE weight bank was exactly 1,024 rows tall and missed a
-            strict <code>&gt; 1024</code> check by one row, falling back to a
-            slower cuBLAS copy path. Changing <code>&gt;</code> to{" "}
-            <code>&gt;=</code> puts it on the faster fused TMA kernel (~20 ms
-            saved).
+            <b>A one-character threshold fix in the optimizer:</b> The optimizer
+            had a faster path reserved for weight tables taller than 1,024 rows.
+            The expert weight table was <i>exactly</i> 1,024 rows tall, so it
+            missed the fast path by one row and fell back to making extra copies
+            every step. Changing <code>&gt;</code> to <code>&gt;=</code> saved
+            about 20 milliseconds on its own.
           </li>
         </ul>
       </section>
 
-      <section id="systems">
-        <h2 className="section-head">
-          4. Systems and Overlap (PR #415 &amp; PR #383)
-        </h2>
+      <section id="parallel-work">
+        <h2 className="section-head">4. Doing Background Work in Parallel</h2>
         <aside data-n="5">
-          Adapted from <code>PR #415</code> (<code>@unnir</code>) and{" "}
-          <code>PR #383</code> (<code>@rndm-jpg</code>) to work with the
-          stratified chunks and CUDA graphs.
+          Adapted from community submissions PR #415 (@unnir) and PR #383
+          (@rndm-jpg) to fit cleanly alongside our changes.
         </aside>
         <p>
-          We also brought in several systems cleanups from open PRs{" "}
-          <code>#415</code> and <code>#383</code>.<sup>5</sup> During training,
-          sampled steps now gather and transpose FP8 weights in a single pass (
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/sampled_softmax.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            sampled_softmax.py
-          </a>
-          ), rotary table rebuilds run in one GPU kernel (
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/model/attention.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            attention.py
-          </a>
-          ), and window-cap updates copy asynchronously from pinned host memory
-          (
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/model/gpt.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            gpt.py
-          </a>
-          ).
+          We also folded in several systems improvements from open community PRs
+          (#415 and #383) so the GPUs spend less time waiting on housekeeping
+          work.<sup>5</sup> During training, gathering and reshaping output
+          weights now happens in one pass, position tables rebuild directly on
+          the GPU, and attention window updates transfer from the CPU in the
+          background instead of pausing training.
         </p>
         <p>
-          After the final training step, the canonical token mask is built
-          bit-packed on rank 0 and broadcast asynchronously (
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/canonical_mask_build.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            canonical_mask_build.py
-          </a>
-          ) while sharded weight-averaging norms are reduced, rescaled on GPU,
-          and gathered in parallel (
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/tail_average.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            tail_average.py
-          </a>
-          ,{" "}
-          <a
-            href={`${FORK_COMMIT_URL}/train_gpt.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            train_gpt.py
-          </a>
-          ).
+          Right after the final training step (before validation begins), the
+          GPUs used to pause while building a token mask on every card and
+          averaging final weights one step at a time. Now one GPU builds a
+          compact mask and shares it in the background while all 8 GPUs average
+          and combine their weights at the same time.
         </p>
 
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/work/img/nanogpt-stage-timing.png"
-            alt="Same-node 8xH100 stage-by-stage timing breakdown versus PR #414."
+            alt="Stage-by-stage time saved against PR #414 on the same 8xH100 node."
             width={2970}
             height={1122}
           />
           <figcaption>
-            Stage-by-stage time saved against untouched <code>PR #414</code> on
-            the same 8×H100 node.
+            Stage-by-stage time saved against untouched PR #414 on the same
+            8-GPU machine.
           </figcaption>
         </figure>
       </section>
 
       <section id="reproduce">
-        <h2 className="section-head">5. Reproduce and Logs</h2>
+        <h2 className="section-head">5. Code and Raw Run Logs</h2>
         <p>
-          Everything is in{" "}
+          The full implementation and all 26 raw run logs live in{" "}
           <a href={PR_URL} target="_blank" rel="noopener noreferrer">
             PR #416 on KellerJordan/modded-nanogpt
-          </a>{" "}
-          (commit <code>92b9ad6</code> on top of <code>#414</code>):
+          </a>
+          . To run it on 8 H100 GPUs:
         </p>
         <pre>{`git clone https://github.com/Steve8323/modded-nanogpt.git
 cd modded-nanogpt
@@ -555,30 +441,24 @@ git checkout 92b9ad6
 python3 data/cached_fineweb10B.py 8
 torchrun --standalone --nproc_per_node=8 train_gpt.py`}</pre>
         <p>
-          All 26 raw run logs (21 unseeded runs of our commit plus 5 baseline
-          runs of <code>#414</code>) are in{" "}
-          <code>records/track_1_short/2026-12-02_StratifiedCPLM/</code> on{" "}
-          <a href={PR_URL} target="_blank" rel="noopener noreferrer">
-            PR #416
-          </a>
-          . Earlier ablation scripts and JSON dumps live in{" "}
+          Earlier ablation scripts and summaries are archived in{" "}
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
             Steve8323/modded-nanogpt-sota
           </a>
           .
         </p>
 
-        <h3>Official PR Runs (Commit 92b9ad6, n = 21)</h3>
+        <h3>All 21 Unseeded Official PR Runs</h3>
         <div className="tablewrap">
           <table>
             <thead>
               <tr>
                 <th>Run</th>
                 <th>Train Time</th>
-                <th>val_loss</th>
+                <th>Val Loss</th>
                 <th>Run</th>
                 <th>Train Time</th>
-                <th>val_loss</th>
+                <th>Val Loss</th>
               </tr>
             </thead>
             <tbody>
@@ -607,7 +487,7 @@ torchrun --standalone --nproc_per_node=8 train_gpt.py`}</pre>
                 <td>Mean (n = 21)</td>
                 <td>29.463 ± 0.146 s</td>
                 <td>3.27819 ± 0.00238</td>
-                <td>Rule 2 (18/21 &lt; 3.28)</td>
+                <td>Below 3.28 (18/21)</td>
                 <td>t = −3.488</td>
                 <td>p = 0.00116</td>
               </tr>
@@ -615,10 +495,10 @@ torchrun --standalone --nproc_per_node=8 train_gpt.py`}</pre>
           </table>
         </div>
         <p className="small">
-          All completed runs across all three Modal containers (C1, C2, C3) are
-          included above, with none dropped. C1 and C3 were preempted mid-batch
-          by Modal after 2 and 8 runs respectively; C2 completed all 4
-          interleaved rounds against <code>#414</code>.
+          All completed runs across all three Modal batches are included above
+          with none dropped. Batches 1 and 3 were interrupted mid-way by cloud
+          preemption after 1 and 8 candidate runs respectively; Batch 2
+          completed all 4 interleaved rounds against PR #414.
         </p>
       </section>
     </WorkArticleShell>

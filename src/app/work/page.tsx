@@ -30,10 +30,11 @@ export default function WorkPage() {
                 </span>
               </div>
               <p className="mt-1.5 text-sm leading-6 text-[var(--ink2)]">
-                Modded-NanoGPT Track-1 Short in 29.46 seconds on 8×H100 (PR
-                #416), roughly half a second faster than PR #414 using
-                stratified lookup-table softmax, a short end-of-run cooldown,
-                and H100 kernel cleanups.
+                Training GPT-2 to target accuracy in 29.46 seconds on 8 H100
+                GPUs (PR #416), roughly half a second faster than the previous
+                record by speeding up the final word-prediction steps, cooling
+                the learning rate at the end, and cutting out redundant GPU
+                work.
               </p>
             </Link>
             <div className="mt-2 flex flex-wrap gap-4">
