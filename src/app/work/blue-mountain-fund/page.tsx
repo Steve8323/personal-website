@@ -109,6 +109,99 @@ export default function BlueMountainFundPage() {
             for Track B (bottom; 56 out of 71 positive months).
           </figcaption>
         </figure>
+
+        <h3>Market neutrality and low crypto correlation</h3>
+        <p>
+          Performance does not come from disguised long-crypto beta. Across the
+          26-asset model outputs, <b>mean net exposure is −0.02</b> (−0.023 over
+          2022–2026; −0.019 over 2021–2026) with just <b>+0.06 to +0.10
+          correlation to equal-weight crypto</b> (+0.09 to +0.12 to Bitcoin).
+          After applying the causal Track B liquidity gate and 35% volatility
+          targeting, the traded 71-month Track B book remains near
+          market-neutral at <b>+0.03 mean net exposure</b> (against 0.61× mean
+          gross exposure), with <b>+0.16 daily correlation to equal-weight
+          crypto</b> and <b>+0.19 to Bitcoin</b>.
+        </p>
+
+        <h3>4-hour execution delay and institutional capacity</h3>
+        <p>
+          To test whether the signal relies on fast fills or breaks down when
+          executing larger capital in less liquid books, we impose a full{" "}
+          <b>4-hour execution delay</b> (waiting four full hours after each
+          hourly signal close before trading) and scale simulated AUM from $1M
+          through $1B under Almgren–Chriss square-root market impact. Over the
+          full 71 months at $1M, imposing a <b>+4h delay</b> retains{" "}
+          <b>2.09 net Sharpe (+95.6% CAGR, 52.6× cumulative, −29.6% MaxDD)</b>{" "}
+          on Track B at 35% vol-target (<b>2.15 Sharpe</b> at 1× unlevered) and{" "}
+          <b>1.66 Sharpe (+61.9% CAGR, 17.2×)</b> on Track A. Over the locked
+          59-month window (2022–2026), Track B with a 4-hour delay holds{" "}
+          <b>1.94 Sharpe (+94.5% CAGR; +1.90 Sharpe / +110.9% CAGR in blind
+          2026)</b>, rising to <b>2.19 Sharpe (+2.03 in blind 2026)</b> when
+          slicing rebalances via a causal 4-hour TWAP.
+        </p>
+        <div className="tablewrap">
+          <table aria-label="4-hour execution delay and AUM capacity scaling from $1M to $1B (Core-4, Jan 2022 – Nov 2026)">
+            <thead>
+              <tr>
+                <th>4-Hour Delay Capacity (Core-4, 2022–2026)</th>
+                <th>$1M Sh / CAGR</th>
+                <th>$10M Sh / CAGR</th>
+                <th>$100M Sh / CAGR</th>
+                <th>$500M Sh / CAGR</th>
+                <th>$1B Sh / CAGR</th>
+                <th>p95 %ADV ($100M / $1B)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Track B · 35% vt · US-25% ADV (delay 4h)</td>
+                <td>+1.94 / +94.5%</td>
+                <td>+1.70 / +77.2%</td>
+                <td>+0.92 / +32.0%</td>
+                <td className="neg">−0.49 / −22.5%</td>
+                <td className="neg">−1.53 / −48.0%</td>
+                <td>10.9% / 108.5%</td>
+              </tr>
+              <tr>
+                <td>Track B · 35% vt · Global ADV (delay 4h)</td>
+                <td>+2.03 / +101.2%</td>
+                <td>+1.91 / +92.0%</td>
+                <td>+1.52 / +65.7%</td>
+                <td>+0.82 / +27.0%</td>
+                <td>+0.29 / +4.0%</td>
+                <td>2.7% / 27.1%</td>
+              </tr>
+              <tr className="hi">
+                <td>Track B · 1× raw · Global ADV (delay 4h)</td>
+                <td>+2.07 / +27.1%</td>
+                <td>+2.00 / +26.0%</td>
+                <td>+1.78 / +22.8%</td>
+                <td>+1.39 / +17.2%</td>
+                <td>+1.09 / +13.1%</td>
+                <td>0.9% / 8.6%</td>
+              </tr>
+              <tr className="hi">
+                <td>Track A (BTC+ETH) · 35% vt · Global (delay 4h)</td>
+                <td>+1.76 / +75.1%</td>
+                <td>+1.72 / +72.3%</td>
+                <td>+1.57 / +63.8%</td>
+                <td>+1.31 / +49.3%</td>
+                <td>+1.12 / +39.4%</td>
+                <td>1.2% / 11.9%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="small">
+          All rows enforce a full 4-hour execution delay plus Almgren–Chriss
+          square-root impact (Y = 0.5). US-25% models a conservative 25% US
+          venue share of Binance perp ADV; Global models 100% Binance perp ADV.
+          At 35% vol-target (~1.15×/day turnover), Track B saturates US-only
+          order books past ~$100M (~11% p95 ADV); deploying $500M–$1B requires
+          lower turnover (1× raw sizing) or concentrating into BTC+ETH across
+          global liquidity where participation stays under 10% ADV. Above ~10%
+          ADV, square-root impact models are approximations only.
+        </p>
       </section>
 
       <section id="significance">
@@ -518,7 +611,31 @@ export default function BlueMountainFundPage() {
                 <td>1.00×</td>
               </tr>
               <tr>
-                <td>Delay stress (+1h / +2h / +4h Sharpe)</td>
+                <td>Mean net exposure (raw 26-coin / traded)</td>
+                <td>−0.02 / +0.03</td>
+                <td>+0.10</td>
+                <td>+1.00</td>
+              </tr>
+              <tr>
+                <td>Correlation to EW crypto / Bitcoin (raw 26-coin)</td>
+                <td>+0.06–0.10 / +0.09–0.12</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>Daily correlation to EW crypto / Bitcoin (traded)</td>
+                <td>+0.16 / +0.19</td>
+                <td>+0.26 / +0.32</td>
+                <td>+0.83 / 1.00</td>
+              </tr>
+              <tr>
+                <td>4-hour delay (35% vt Sharpe / CAGR / multiple)</td>
+                <td>2.09 / +95.6% / 52.6×</td>
+                <td>1.66 / +61.9% / 17.2×</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>Delay stress (+1h / +2h / +4h Sharpe, 1× raw)</td>
                 <td>2.77 / 2.54 / 2.15</td>
                 <td>1.99 / 1.82 / 1.55</td>
                 <td>—</td>
