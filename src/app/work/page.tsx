@@ -31,9 +31,9 @@ export default function WorkPage() {
               </div>
               <p className="mt-1.5 text-sm leading-6 text-[var(--ink2)]">
                 Modded-NanoGPT Track-1 Short in 29.46 seconds on 8×H100 (PR
-                #416, n = 21, val_loss 3.27819, p = 0.00116; −587 ms vs.
-                interleaved PR #414) using stratified 256-LUT CPLM, Stage-4 LR
-                cooldown, and six H100 kernel changes.
+                #416), roughly half a second faster than PR #414 using
+                stratified lookup-table softmax, a short end-of-run cooldown,
+                and H100 kernel cleanups.
               </p>
             </Link>
             <div className="mt-2 flex flex-wrap gap-4">

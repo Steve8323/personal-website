@@ -9,14 +9,14 @@ const FORK_COMMIT_URL =
 export const metadata: Metadata = {
   title: "The NanoGPT Record · Steve Hou",
   description:
-    "Modded-NanoGPT Track-1 Short in 29.46 seconds on 8×H100 (PR #416, n=21, val_loss 3.27819, p=0.00116) using stratified 256-LUT CPLM, Stage-4 LR cooldown, and H100 kernel and overlap changes.",
+    "Modded-NanoGPT Track-1 Short in 29.46 seconds on 8×H100 (PR #416) using stratified lookup-table softmax, a short end-of-run cooldown, and H100 kernel cleanups.",
 };
 
 const TOC: TocItem[] = [
   { id: "results", label: "Results" },
-  { id: "stratified-cplm", label: "Stratified 256-LUT CPLM" },
-  { id: "cooldown", label: "Stage-4 Cooldown" },
-  { id: "kernels", label: "Kernel Changes" },
+  { id: "stratified-cplm", label: "Stratified Softmax" },
+  { id: "cooldown", label: "End-of-Run Cooldown" },
+  { id: "kernels", label: "Kernel Cleanups" },
   { id: "systems", label: "Systems & Overlap" },
   { id: "reproduce", label: "Reproduce & Logs" },
 ];
@@ -65,11 +65,8 @@ export default function NanoGptSpeedrunPage() {
 
       <section id="results">
         <aside data-n="1">
-          All runs used <code>8× NVIDIA H100 80GB HBM3</code> (driver{" "}
-          <code>620.70.06</code>, <code>1980 MHz</code>) on Modal with PyTorch{" "}
-          <code>2.10.0+cu128</code> and Triton <code>3.6.0</code>. No
-          environment flags, no extra <code>torch.compile</code> or inductor
-          flags, and no dropped runs.
+          Run on 8×H100 80GB HBM3 on Modal with default settings (no environment
+          flags, no extra compiler flags, and no dropped runs).
         </aside>
         <p>
           In{" "}
@@ -80,58 +77,43 @@ export default function NanoGptSpeedrunPage() {
           >
             Modded-NanoGPT Track-1 Short
           </a>
-          , the goal is to train a 124M GPT-2 model on FineWeb across{" "}
-          <code>8× H100</code> until validation loss is below <b>3.2800</b> (
+          , the goal is to train a 124M GPT-2 model on FineWeb across 8 H100s
+          until validation loss is statistically below <b>3.28</b> (
           <code>p &lt; 0.01</code>).
         </p>
         <p>
-          Building on <code>PR #414</code> (<code>29.858 s</code>), I submitted{" "}
+          Building on <code>PR #414</code> (29.86 s), I submitted{" "}
           <a href={PR_URL} target="_blank" rel="noopener noreferrer">
             PR #416
-          </a>{" "}
-          (20 files, <code>+975 / −151</code> lines). Across{" "}
-          <b>21 unseeded 8×H100 runs</b>, it averages <b>29.463 s</b> (median{" "}
-          <code>29.430 s</code>, fastest <code>29.341 s</code>) with mean
-          validation loss <b>3.27819 ± 0.00238</b> (18/21 below 3.28, one-sided{" "}
-          <i>t</i> = −3.488, <b>p = 0.00116</b>, Wilcoxon <b>p = 0.00335</b>)
-          and 1,280 MiB less peak reserved memory.<sup>1</sup>
-        </p>
-        <p>
-          In 4 interleaved rounds against <code>PR #414</code> on the same node
-          (12 runs vs. 4), our branch was <b>587 ms faster</b> overall (
-          <code>29.516 s</code> vs. <code>30.103 s</code>, median difference{" "}
-          <code>−440 ms</code>) and <b>365 ms faster</b> on warm rounds 2 to 4
-          (Welch <code>p = 0.00021</code>). Eight more unseeded runs on a second
-          node averaged <b>29.366 s</b> with 8/8 below 3.28 (
-          <code>3.27721 ± 0.00167</code>, <code>p = 0.00109</code>). Before
-          cleaning the diff down to 20 files for the PR, the same training code
-          was also <b>414.5 ms faster</b> across two same-node pairs and cleared
-          3.28 on <b>14 / 14 held-out seeds</b> (<code>3.27748 ± 0.00108</code>,{" "}
-          <code>p = 4.23 × 10</code>
-          <sup className="m">−7</sup>).
+          </a>
+          . Across 21 unseeded runs, training averages <b>29.46 seconds</b> with
+          validation loss safely below the target (<code>p = 0.0012</code>) and
+          about 1.3 GB less reserved GPU memory.<sup>1</sup> On the same box
+          interleaved directly against <code>PR #414</code>, it ran roughly 0.4
+          to 0.6 seconds faster depending on warmup. The full breakdown is in
+          the chart and table below.
         </p>
 
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/work/img/nanogpt-cert-summary.png"
-            alt="Paired 8xH100 certification showing -414.5 ms speed delta vs PR #414 and 14/14 held-out seeds below 3.28 (mean 3.27748)."
+            alt="Paired 8xH100 certification showing -414.5 ms speed delta vs PR #414 and 14/14 held-out seeds below 3.28."
             width={2992}
             height={1188}
           />
           <figcaption>
-            Earlier paired run before pruning the PR diff to 20 files. Left: two
-            same-node pairs against PR #414 (−429 ms and −400 ms). Right: 14
-            held-out seeds below 3.28 (mean 3.27748). The official PR #416
-            unseeded runs (n = 21) are below. Click any figure to zoom.
+            Earlier paired check of the same training code before trimming the
+            PR diff. Left: two same-node pairs against PR #414. Right: 14
+            held-out seeds below 3.28. Official PR #416 unseeded runs are in the
+            table below. Click any figure to zoom.
           </figcaption>
         </figure>
 
         <aside data-n="2">
-          Cloud H100 timings drift by ~150 to 200 ms as a node warms up, and the
-          first run on a fresh container can be noisy in steps 1 to 25.
-          Interleaving untouched <code>PR #414</code> and our branch on the same
-          node isolates the real speedup.
+          Cloud H100 nodes drift by a couple hundred milliseconds as they warm
+          up, so we interleaved untouched <code>PR #414</code> and our branch on
+          the same node to measure the speedup cleanly.
         </aside>
         <div className="tablewrap">
           <table>
@@ -191,52 +173,42 @@ export default function NanoGptSpeedrunPage() {
           </table>
         </div>
         <p className="small">
-          All 26 raw UUID logs (21 for our branch and 5 for <code>#414</code>)
-          are committed in{" "}
+          All 26 raw run logs are committed in{" "}
           <a href={PR_URL} target="_blank" rel="noopener noreferrer">
             PR #416
           </a>{" "}
-          under{" "}
-          <code>records/track_1_short/2026-12-02_StratifiedCPLM/</code>.
+          under <code>records/track_1_short/2026-12-02_StratifiedCPLM/</code>.
           <sup>2</sup>
         </p>
       </section>
 
       <section id="stratified-cplm">
         <h2 className="section-head">
-          1. Stratified 256-LUT CPLM and Exact Dense dW
+          1. Stratified Softmax with a Lookup Table
         </h2>
         <aside data-n="3">
-          Stage 2 uses batch 24 × 2,048 = 49,152 tokens per rank. Candidate
-          width ramps 14,336 → 14,336 → 24,576 across three thirds before Stage
-          3 switches to full 50,304-class softmax. This change applies only to
-          that last third (steps 845 to 969, 125 steps).
+          This change only applies to the last third of Stage 2 (125 steps right
+          before training switches to the full 50k vocabulary).
         </aside>
         <p>
-          Most of the gain comes from the last third of Stage 2. In{" "}
-          <code>PR #414</code>, those 125 steps run unweighted sampled softmax
-          over <code>P = 24,576</code> candidates across all{" "}
-          <code>T = 49,152</code> tokens per rank.<sup>3</sup> That has two
-          drawbacks. First, summing <code>exp(z)</code> over fewer than half of
-          the 50,304 tokens with weight 1 biases the partition function right
-          before Stage 3 switches to exact softmax. Second, because{" "}
-          <code>49,152 &gt;= 32,768</code> (<code>MIN_ROWS</code>),{" "}
-          <code>lm_head</code> backward switches from dense FP8 GEMMs to{" "}
-          <code>sampled_head.py</code>&apos;s 1-in-4 row-sampled <code>dW</code>{" "}
-          estimator (12,288 rows at weight 4), adding gradient variance late in
-          training.
+          Most of the speedup comes from how the last 125 sampled-softmax steps
+          compute the output layer.<sup>3</sup> In <code>PR #414</code>, those
+          steps approximate the 50k-word vocabulary using 24k unweighted
+          candidates across a 49k-token batch. That causes two issues: summing
+          unweighted probabilities over less than half the vocabulary biases the
+          loss right before full-vocabulary training starts, and the large batch
+          pushes the backward pass past a row threshold where it switches from
+          exact matrix multiplies to noisy 1-in-4 row sampling.
         </p>
         <p>
-          Importance-weighted stratified softmax (<code>PR #403</code> by{" "}
-          <code>x4ahmed</code>) fixes the normalizer bias by keeping common
-          tokens at weight 1 and weighting uniform tail samples by their inverse
-          inclusion probability. The issue on H100 is that Modded-NanoGPT&apos;s
-          cross-entropy kernel relies on a <b>256-entry FP8 E4M3 lookup table</b>{" "}
-          in shared memory. Because each logit is an 8-bit E4M3 byte, each row
-          evaluates <code>exp(A · σ(s) − A)</code> once for the 256 possible
-          values and looks up the rest. Adding a per-column weight{" "}
-          <code>col_logw[j]</code> breaks the 256-entry table and adds another
-          HBM read per logit.
+          Importance-weighted sampling (from <code>PR #403</code>) fixes the
+          bias by keeping common words exact and upweighting a random sample of
+          rare words. The catch is that NanoGPT&apos;s cross-entropy kernel gets
+          its speed from a 256-entry FP8 lookup table in shared memory. Because
+          each logit is a single 8-bit FP8 value, the kernel only computes the
+          exponential on 256 possible inputs and looks up the rest. Giving every
+          token its own weight breaks that lookup table and adds extra memory
+          reads.
         </p>
         <p>
           In{" "}
@@ -255,22 +227,12 @@ export default function NanoGptSpeedrunPage() {
           >
             perf/kernels/cplm.py
           </a>
-          , we split each microbatch into{" "}
-          <b>2 chunks of 24,576 rows at width P = 12,288</b> and arrange each
-          chunk&apos;s candidates into two contiguous, 8-aligned bands. Columns{" "}
-          <code>[0 .. num_exact − 1]</code> have weight 1.0, and columns{" "}
-          <code>[num_exact .. 12,287]</code> are a uniform without-replacement
-          tail sample. On the host prep thread (overlapped with the previous GPU
-          step), we track token frequencies and select the top{" "}
-          <code>12,288</code> tokens in <code>O(V)</code> using{" "}
-          <code>np.argpartition</code> (~5× faster than <code>argsort</code>).
-          Each chunk includes all of its targets plus the CPLM{" "}
-          <code>&lt;copy&gt;</code> token (<code>50257</code>), rounds{" "}
-          <code>num_exact</code> up to a multiple of 8 (default{" "}
-          <code>6,144</code>), fills any remaining exact slots from the
-          top-frequency list, and samples <code>6,144</code> tail tokens from
-          the rest. Every tail column shares a single scalar weight:{" "}
-          <code>tail_w = (50304 − 6144) / 6144 = 7.1875</code>.
+          , we split the batch into two smaller chunks and halve the candidate
+          width to 12,288 tokens, organized into two clean halves. The first
+          half holds exact tokens (every target in the chunk, the copy token,
+          and the most frequent words) at weight 1. The second half is a uniform
+          random sample of the remaining vocabulary, all sharing one single tail
+          weight (about 7.19).
         </p>
 
         <figure>
@@ -278,7 +240,7 @@ export default function NanoGptSpeedrunPage() {
             className="diag"
             viewBox="0 0 860 305"
             role="img"
-            aria-label="Contiguous 8-aligned stratified candidate layout feeding dual 256-entry FP8 LUT CUDA cross-entropy kernel and exact dense dW with fused sampled_densify2"
+            aria-label="Contiguous 8-aligned stratified candidate layout feeding dual 256-entry FP8 LUT CUDA cross-entropy kernel and exact dense dW"
           >
             <text x="20" y="26" className="ok">
               Stage-2c Microbatch (T = 49,152 rows) → 2 × 24,576-row chunks @ P = 12,288
@@ -338,76 +300,50 @@ export default function NanoGptSpeedrunPage() {
             </text>
           </svg>
           <figcaption>
-            Because <code>num_exact</code> is a multiple of 8, every 8-byte load
-            in the LUT CUDA kernel is either all-exact or all-tail. Splitting
-            49,152 rows into two 24,576-row chunks keeps backward below{" "}
-            <code>MIN_ROWS = 32,768</code> so it stays on exact dense{" "}
-            <code>dW</code>.
+            Keeping the exact/tail split on an 8-element boundary preserves the
+            256-entry lookup table while keeping each chunk small enough for
+            exact head gradients.
           </figcaption>
         </figure>
 
         <p>
-          With <code>num_exact % 8 == 0</code>, no 8-byte <code>uint2</code>{" "}
-          load crosses the exact/tail boundary. Pass 1 sums 8 lookups from{" "}
-          <code>lut_e</code> into <code>csum</code> and applies one select:{" "}
-          <code>(idx &lt; num_exact) ? csum : csum * tail_w</code>. Pass 2 keeps
-          two 256-entry E5M2 gradient tables in shared memory (
-          <code>lut_g4</code> for exact columns and <code>lut_gt4</code> scaled
-          by <code>tail_w</code> for tail columns) and chooses the pointer once
-          per 8-byte store. Extra HBM reads per chunk: two floats (8 bytes).
+          Rounding the split point to a multiple of 8 means every vectorized
+          load in the GPU kernel is either all exact or all tail, so the kernel
+          keeps its fast lookup table using two 256-entry gradient tables in
+          shared memory and just two extra floats per chunk. Splitting the batch
+          in two also drops each chunk below the row-sampling cutoff, so the
+          head backward pass stays exact while running at half the width, and
+          both chunks scatter-add into the full gradient tensor in one pass.
         </p>
         <p>
-          Because each chunk has <code>24,576 &lt; 32,768</code> rows,{" "}
-          <code>lm_head</code> backward stays on dense FP8 GEMMs across all
-          49,152 tokens while halving the logit projection width (
-          <code>24,576 → 12,288</code>). One Triton kernel (
-          <code>sampled_densify2</code>,{" "}
-          <code>BLOCK_R=64, BLOCK_V=128, num_warps=8</code>) scatter-adds both{" "}
-          <code>[D, 12288]</code> chunk gradients directly into the full{" "}
-          <code>[D, 50304]</code> BF16 gradient tensor.
-        </p>
-        <p>
-          We also tested <code>3 × 16,384 @ P = 8,192</code> (
-          <code>exact = 5,120</code>, <code>tail_w = 14.71</code>), which was a
-          bit faster in Stage 2c but had higher variance. Doubling the tail
-          sample to <code>2 × 24,576 @ P = 12,288</code> (
-          <code>tail_w = 7.1875</code>) beat it on <b>6 / 6 paired seeds</b> by{" "}
-          <b>−1.29 mnats</b> (<code>3.27902 → 3.27773</code>, paired{" "}
-          <i>t</i> = −5.38, <i>p</i> = 0.0014) while still saving nearly 200 ms
-          in Stage 2c vs. <code>#414</code>.
+          We tried an even narrower 3-chunk split first, which was slightly
+          faster, but the larger tail weight added too much variance. The
+          2-chunk split beat it on every paired seed while still saving nearly
+          200 ms in Stage 2c.
         </p>
 
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/work/img/nanogpt-chunking-win.png"
-            alt="Paired 6-seed comparison showing 2x24,576 @ P=12,288 beating 3x16,384 @ P=8,192 on 6/6 seeds by -1.29 mnats (t = -5.38, p = 0.0014)."
+            alt="Paired 6-seed comparison showing 2 chunks at 12,288 width beating 3 chunks at 8,192 width on all 6 seeds."
             width={2596}
             height={1122}
           />
           <figcaption>
-            Six paired seeds comparing Stage 2c chunk shapes. Switching from{" "}
-            <code>3 × 16,384 @ P = 8,192</code> (<code>tail_w = 14.71</code>) to{" "}
-            <code>2 × 24,576 @ P = 12,288</code> (<code>tail_w = 7.19</code>)
-            lowered loss on all 6 seeds by −0.62 to −2.11 mnats.
+            Paired 6-seed comparison of Stage 2c chunk shapes. Cutting the tail
+            weight in half with 2 chunks at width 12,288 improved validation
+            loss on every seed.
           </figcaption>
         </figure>
       </section>
 
       <section id="cooldown">
-        <h2 className="section-head">
-          2. Stage-4 Linear LR Cooldown (0.30 → 0.18)
-        </h2>
+        <h2 className="section-head">2. End-of-Run Learning Rate Cooldown</h2>
         <p>
-          In <code>PR #414</code>, the learning rate decays to{" "}
-          <code>LR_FLOOR = 0.30</code> at step 1,029 (the end of Stage 3) and
-          stays flat at <code>0.30</code> through all 20 steps of Stage 4. Right
-          at step 1,029, <code>embed</code> and <code>lm_head</code> untie and
-          the batch size drops from 20 to 8, so gradient noise increases right
-          before final validation.
-        </p>
-        <p>
-          In{" "}
+          In <code>PR #414</code>, the learning rate flattens out at 0.30 for
+          the final 20 steps, right when the input and output embeddings untie
+          and the batch size drops. In{" "}
           <a
             href={`${FORK_COMMIT_URL}/track_1_short/schedule.py`}
             target="_blank"
@@ -415,150 +351,109 @@ export default function NanoGptSpeedrunPage() {
           >
             schedule.py
           </a>
-          , we keep <code>LR_FLOOR = 0.30</code> unchanged through Stage 3 and
-          decay linearly from <code>0.30</code> to <code>0.18</code> over the 20
-          Stage-4 steps. On seed 0 that reduced validation loss by{" "}
-          <b>−0.48 mnats</b> (<code>3.27785 → 3.27737</code>) with no change in
-          runtime.
+          , we leave the earlier schedule untouched and linearly cool the
+          learning rate from 0.30 down to 0.18 over just those last 20 steps,
+          lowering final validation loss slightly at zero runtime cost.
         </p>
       </section>
 
       <section id="kernels">
-        <h2 className="section-head">3. Six Kernel Changes</h2>
+        <h2 className="section-head">3. Six Kernel Cleanups</h2>
         <aside data-n="4">
-          Each kernel change was timed inside CUDA graphs on a single H100 and
-          verified for bit-exact (or FP8-equivalent) parity before going into
-          the 8-GPU run.
+          Every kernel change was checked individually on a single H100 for
+          numerical parity before going into the 8-GPU runs.
         </aside>
         <p>
-          The remaining speedups come from six zero-loss kernel changes in the
-          Stage 0 to 4 CUDA graphs.<sup>4</sup>
+          The rest of our own speedup comes from six lossless kernel fixes:
+          <sup>4</sup>
         </p>
-
-        <h3>3.1 Fused transpose-densify (sampled_densify_t)</h3>
-        <p>
-          On the 565 sampled-head steps in Stages 0, 1, and 2a–b,{" "}
-          <code>sampled_head_wg</code> accumulates the gradient in{" "}
-          <code>[P, D]</code> FP32. <code>PR #414</code> wrote that buffer out,
-          ran <code>transpose_copy</code> into a <code>[D, P]</code> BF16
-          intermediate, and then ran <code>sampled_densify</code> into{" "}
-          <code>[D, 50304]</code> BF16.{" "}
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/sampled_cross_entropy.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            sampled_densify_t
-          </a>{" "}
-          (<code>BLOCK_R=64, BLOCK_V=128, num_warps=8, num_stages=3</code>)
-          gathers active rows along <code>D</code>, casts to BF16 and transposes
-          in registers with <code>tl.trans</code>, and stores straight into{" "}
-          <code>[D, V]</code>, removing the intermediate buffer and the{" "}
-          <code>transpose_copy</code> call.
-        </p>
-
-        <h3>
-          3.2 Fused negative + &lt;copy&gt; accumulation + counter advance
-        </h3>
-        <p>
-          After the positive 1-in-4 sampled GEMM in{" "}
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/sampled_head.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            sampled_head.py
-          </a>
-          , <code>PR #414</code> ran three Triton kernels:
-          <code>_negative_add</code> (reading <code>X</code>),{" "}
-          <code>_copy_add</code> (reading <code>X</code> again), and{" "}
-          <code>_advance[(1,)]</code> to increment the sampling counter. On
-          Stages 2 and 3, <code>_negative_copy_add</code> (
-          <code>BT=32, BD=128, num_warps=2</code>) reads each tile of{" "}
-          <code>X</code> once, handles both <code>&lt;copy&gt;</code> and MTP
-          targets, skips <code>PPOS/G</code> loads when{" "}
-          <code>prefix_weight == 0</code>, and increments <code>COUNTER</code>{" "}
-          from CTA <code>(0, 0)</code>. On Stage 1, <code>_negative_add</code>{" "}
-          stays separate to avoid register pressure while{" "}
-          <code>_copy_add_advance</code> absorbs the counter increment.
-        </p>
-
-        <h3>3.3 Asymmetric copy-pointer attention tiles (cplm_copy)</h3>
-        <p>
-          In{" "}
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/cplm.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            perf/kernels/cplm.py
-          </a>
-          , forward, <code>dQ</code>, and <code>dK</code> all used{" "}
-          <code>(BM=64, BN=64, num_warps=4, num_stages=3)</code>. Forward and{" "}
-          <code>dQ</code> parallelize over queries and loop over keys, so using{" "}
-          <code>(BM=64, BN=128, num_warps=4, num_stages=2)</code> halves the
-          inner loop count. <code>dK</code> parallelizes over keys, so keeping{" "}
-          <code>BN=64</code> preserves its grid size.
-        </p>
-
-        <h3>3.4 MoE dispatch block size and warp count</h3>
-        <p>
-          In{" "}
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/moe_mlp.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            perf/kernels/moe_mlp.py
-          </a>
-          , lowering <code>DISPATCH_BLOCK</code> from <code>1024</code> to{" "}
-          <code>256</code> (with a power-of-2 fallback so{" "}
-          <code>num_blocks &lt;= 512</code>) increases dispatch CTA parallelism
-          4×. Raising <code>num_warps</code> from 4 to 8 on{" "}
-          <code>_grad_gather_quant_kernel</code> and{" "}
-          <code>_dx_combine_kernel</code> improves memory latency hiding with
-          bit-exact results. We also pass <code>write_col=False</code> in local
-          MoE FP8 refresh to skip writing an unused column cache.
-        </p>
-
-        <h3>3.5 Sequential wide QKV-RoPE backward (qk_dim = 128)</h3>
-        <p>
-          On layers 3 and 10 (<code>qk_dim = 128</code>), the backward kernel in{" "}
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/qkv_rope.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            perf/kernels/qkv_rope.py
-          </a>{" "}
-          held Q, K, and V live in registers at once and spilled to local
-          memory. <code>_qkv_norm_rope_pack_fp8_backward_wide_kernel</code>{" "}
-          loads rotary factors once and processes Q, K, and V sequentially per{" "}
-          <code>BLOCK_T = 32</code> tile, writing each FP8 output before moving
-          to the next. That cuts live registers roughly in half, runs cleanly at
-          4 warps with no spills, and matches the original FP8 outputs
-          bit-for-bit.
-        </p>
-
-        <h3>3.6 ANVIL moe_bank persistent TMA path</h3>
-        <p>
-          In{" "}
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/optim/anvil.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            optim/anvil.py
-          </a>
-          , banks with <code>split_baddbmm = True</code> run ANVIL&apos;s four
-          Newton–Schulz steps through the fused persistent TMA kernel{" "}
-          <code>gemm_xb_add</code> without copying <code>X</code> each step;
-          otherwise they fall back to cuBLAS <code>baddbmm</code> with defensive
-          copies. Because <code>SPLIT_BADDBMM_MIN_ROWS = 1024</code> used strict{" "}
-          <code>&gt;</code>, the <code>1024 × 768</code> <code>moe_bank</code>{" "}
-          missed by one row. Changing <code>&gt;</code> to <code>&gt;=</code>{" "}
-          saves ~20 ms per run.
-        </p>
+        <ul>
+          <li>
+            <b>Fused transpose and scatter</b> (
+            <a
+              href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/sampled_cross_entropy.py`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              sampled_cross_entropy.py
+            </a>
+            ): On sampled-head steps, <code>PR #414</code> wrote gradients out,
+            transposed them in a second kernel, and scattered them into the full
+            vocabulary in a third. We fused the transpose and scatter in
+            registers, dropping the intermediate buffer and extra launch.
+          </li>
+          <li>
+            <b>Merged head-gradient passes</b> (
+            <a
+              href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/sampled_head.py`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              sampled_head.py
+            </a>
+            ): Combined the negative-target gradient pass, the copy-token
+            gradient pass, and the counter increment into one kernel so
+            activations are read from memory once instead of twice, skipping
+            unused prefix loads when their weight is zero.
+          </li>
+          <li>
+            <b>Separate tile sizes for copy attention</b> (
+            <a
+              href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/cplm.py`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              cplm.py
+            </a>
+            ): Forward and query-gradient passes loop over keys, so wider key
+            tiles cut inner loop overhead. The key-gradient pass parallelizes
+            over keys instead, so keeping its narrower tiles preserves GPU
+            utilization.
+          </li>
+          <li>
+            <b>MoE routing parallelism and memory cache cleanup</b> (
+            <a
+              href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/moe_mlp.py`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              moe_mlp.py
+            </a>
+            ): Smaller dispatch blocks expose more parallel work during
+            token-to-expert routing, higher warp counts hide memory latency in
+            the backward gather/combine kernels, and local MoE FP8 refresh now
+            skips writing an unused transposed copy.
+          </li>
+          <li>
+            <b>Sequential backward on wide attention heads</b> (
+            <a
+              href={`${FORK_COMMIT_URL}/track_1_short/perf/kernels/qkv_rope.py`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              qkv_rope.py
+            </a>
+            ): The two widest attention layers held Q, K, and V in registers all
+            at once and spilled to local memory. Processing Q, K, and V one
+            after another cuts live registers roughly in half, removes the
+            spills, and keeps bit-identical FP8 outputs.
+          </li>
+          <li>
+            <b>One-character threshold fix in the optimizer</b> (
+            <a
+              href={`${FORK_COMMIT_URL}/track_1_short/optim/anvil.py`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              anvil.py
+            </a>
+            ): The MoE weight bank was exactly 1,024 rows tall and missed a
+            strict <code>&gt; 1024</code> check by one row, falling back to a
+            slower cuBLAS copy path. Changing <code>&gt;</code> to{" "}
+            <code>&gt;=</code> puts it on the faster fused TMA kernel (~20 ms
+            saved).
+          </li>
+        </ul>
       </section>
 
       <section id="systems">
@@ -566,102 +461,81 @@ export default function NanoGptSpeedrunPage() {
           4. Systems and Overlap (PR #415 &amp; PR #383)
         </h2>
         <aside data-n="5">
-          These changes are adapted from <code>PR #415</code> (
-          <code>@unnir</code>) and <code>PR #383</code> (
-          <code>@rndm-jpg</code>) to work with the stratified CPLM chunks and
-          sealed CUDA graphs.
+          Adapted from <code>PR #415</code> (<code>@unnir</code>) and{" "}
+          <code>PR #383</code> (<code>@rndm-jpg</code>) to work with the
+          stratified chunks and CUDA graphs.
         </aside>
         <p>
-          We also pulled in several systems improvements from open PRs{" "}
-          <code>#415</code> and <code>#383</code>.<sup>5</sup>
-        </p>
-        <p>
-          On sampled steps (including both Stage-2c chunks),{" "}
-          <code>_gather_dual_fp8_kernel</code> in{" "}
+          We also brought in several systems cleanups from open PRs{" "}
+          <code>#415</code> and <code>#383</code>.<sup>5</sup> During training,
+          sampled steps now gather and transpose FP8 weights in a single pass (
           <a
             href={`${FORK_COMMIT_URL}/track_1_short/sampled_softmax.py`}
             target="_blank"
             rel="noopener noreferrer"
           >
             sampled_softmax.py
-          </a>{" "}
-          gathers FP8 candidate rows and writes both <code>(P, D)</code> and{" "}
-          <code>(D, P)</code> layouts in one pass. On window transitions,{" "}
-          <code>_yarn_build_rows_kernel</code> (
+          </a>
+          ), rotary table rebuilds run in one GPU kernel (
           <a
             href={`${FORK_COMMIT_URL}/track_1_short/model/attention.py`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            model/attention.py
+            attention.py
           </a>
-          ) rebuilds rotary tables in one Triton kernel, and a 16-slot pinned
-          host ring buffer in{" "}
+          ), and window-cap updates copy asynchronously from pinned host memory
+          (
           <a
             href={`${FORK_COMMIT_URL}/track_1_short/model/gpt.py`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            model/gpt.py
-          </a>{" "}
-          copies SSMax window caps asynchronously into graph buffers.
+            gpt.py
+          </a>
+          ).
         </p>
         <p>
-          After step 1,049,{" "}
+          After the final training step, the canonical token mask is built
+          bit-packed on rank 0 and broadcast asynchronously (
           <a
             href={`${FORK_COMMIT_URL}/track_1_short/canonical_mask_build.py`}
             target="_blank"
             rel="noopener noreferrer"
           >
             canonical_mask_build.py
-          </a>{" "}
-          and{" "}
-          <a
-            href={`${FORK_COMMIT_URL}/track_1_short/canonical_mask.py`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            canonical_mask.py
-          </a>{" "}
-          build the BPE canonical mask directly into bit-packed{" "}
-          <code>uint8</code> on rank 0 and broadcast it asynchronously to ranks
-          1 to 7. At the same time,{" "}
+          </a>
+          ) while sharded weight-averaging norms are reduced, rescaled on GPU,
+          and gathered in parallel (
           <a
             href={`${FORK_COMMIT_URL}/track_1_short/tail_average.py`}
             target="_blank"
             rel="noopener noreferrer"
           >
             tail_average.py
-          </a>{" "}
-          and{" "}
+          </a>
+          ,{" "}
           <a
             href={`${FORK_COMMIT_URL}/train_gpt.py`}
             target="_blank"
             rel="noopener noreferrer"
           >
             train_gpt.py
-          </a>{" "}
-          compute squared weight norms per 1/8 shard, sum them in one{" "}
-          <code>all_reduce</code>, rescale on GPU without <code>.tolist()</code>
-          , and overlap the async <code>all_gather_into_tensor</code> calls with
-          the canonical mask broadcast. In <code>ngram_table.py</code>,{" "}
-          <code>eval_pulls</code> also runs asynchronously on its own process
-          group.
+          </a>
+          ).
         </p>
 
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/work/img/nanogpt-stage-timing.png"
-            alt="Same-node 8xH100 stage-by-stage timing breakdown versus PR #414 across warmup, Stage 0, Stage 1, Stage 1-2 transition, Stage 2c Stratified CPLM, and Post-Step."
+            alt="Same-node 8xH100 stage-by-stage timing breakdown versus PR #414."
             width={2970}
             height={1122}
           />
           <figcaption>
-            Same-node stage breakdown against untouched <code>PR #414</code>:
-            148 ms saved through step 600, the largest drop in Stage 2c (steps
-            850 to 975) from Stratified CPLM, and ~50 ms saved after step 1,049
-            from overlapped post-step shipping.
+            Stage-by-stage time saved against untouched <code>PR #414</code> on
+            the same 8×H100 node.
           </figcaption>
         </figure>
       </section>
@@ -669,7 +543,7 @@ export default function NanoGptSpeedrunPage() {
       <section id="reproduce">
         <h2 className="section-head">5. Reproduce and Logs</h2>
         <p>
-          The submission is{" "}
+          Everything is in{" "}
           <a href={PR_URL} target="_blank" rel="noopener noreferrer">
             PR #416 on KellerJordan/modded-nanogpt
           </a>{" "}
@@ -681,20 +555,20 @@ git checkout 92b9ad6
 python3 data/cached_fineweb10B.py 8
 torchrun --standalone --nproc_per_node=8 train_gpt.py`}</pre>
         <p>
-          All 26 raw <code>logs/&lt;uuid&gt;.txt</code> files (21 unseeded runs
-          of <code>92b9ad6</code> and 5 runs of <code>#414</code>) are in{" "}
+          All 26 raw run logs (21 unseeded runs of our commit plus 5 baseline
+          runs of <code>#414</code>) are in{" "}
           <code>records/track_1_short/2026-12-02_StratifiedCPLM/</code> on{" "}
           <a href={PR_URL} target="_blank" rel="noopener noreferrer">
             PR #416
           </a>
-          . Earlier ablation scripts and JSON logs are in{" "}
+          . Earlier ablation scripts and JSON dumps live in{" "}
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
             Steve8323/modded-nanogpt-sota
           </a>
           .
         </p>
 
-        <h3>All 21 Unseeded Official PR Runs (Commit 92b9ad6)</h3>
+        <h3>Official PR Runs (Commit 92b9ad6, n = 21)</h3>
         <div className="tablewrap">
           <table>
             <thead>
@@ -741,15 +615,10 @@ torchrun --standalone --nproc_per_node=8 train_gpt.py`}</pre>
           </table>
         </div>
         <p className="small">
-          Container notes: C1 was preempted after 2 runs (1 × <code>#414</code>{" "}
-          at <code>29.941 s / 3.2775</code>, 1 × <code>92b9ad6</code> at{" "}
-          <code>29.612 s / 3.2793</code>). C2 ran 4 interleaved rounds (4 ×{" "}
-          <code>#414</code>, 12 × <code>92b9ad6</code>), with host stalls in
-          steps 1 to 25 on <code>r1_base414</code> (<code>30.678 s</code>) and{" "}
-          <code>r3_cand0</code> (<code>29.999 s</code>). C3 ran 8 unseeded runs
-          of <code>92b9ad6</code> (<code>29.366 s</code> mean, 8/8 below 3.28)
-          before preemption. Every completed run across C1, C2, and C3 is
-          included above.
+          All completed runs across all three Modal containers (C1, C2, C3) are
+          included above, with none dropped. C1 and C3 were preempted mid-batch
+          by Modal after 2 and 8 runs respectively; C2 completed all 4
+          interleaved rounds against <code>#414</code>.
         </p>
       </section>
     </WorkArticleShell>
