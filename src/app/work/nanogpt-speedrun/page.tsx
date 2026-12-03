@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import WorkArticleShell, { type TocItem } from "@/components/work/WorkArticleShell";
 
 const REPO_URL = "https://github.com/Steve8323/modded-nanogpt-sota";
+const PR_URL = "https://github.com/KellerJordan/modded-nanogpt/pull/416";
 
 export const metadata: Metadata = {
   title: "The NanoGPT Record · Steve Hou",
@@ -43,6 +44,10 @@ export default function NanoGptSpeedrunPage() {
       </p>
       <p className="date">
         December 2026 ·{" "}
+        <a href={PR_URL} target="_blank" rel="noopener noreferrer">
+          Official PR #416 on KellerJordan/modded-nanogpt →
+        </a>{" "}
+        ·{" "}
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
           Open-source code, patch &amp; certified logs on GitHub (MIT) →
         </a>

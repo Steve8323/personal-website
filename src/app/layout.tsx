@@ -16,6 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://stevehou.com"),
   title: "Steve Hou",
   description:
     "Personal site of Steve Hou — writing, reading recommendations, and independent research.",
