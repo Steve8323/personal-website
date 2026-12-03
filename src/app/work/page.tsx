@@ -30,21 +30,30 @@ export default function WorkPage() {
                 </span>
               </div>
               <p className="mt-1.5 text-sm leading-6 text-[var(--ink2)]">
-                Beating live Modded-NanoGPT Track-1 Short (PR #414) by 415 ms
-                and 1.14 mnats (14/14 fresh seeds &lt; 3.28, p = 4.23 × 10⁻⁷) on
-                strict 8× NVIDIA H100 with zero P-inverse — exact-dW stratified
-                256-LUT CPLM, Stage-4-only LR cooldown, and six zero-loss H100
-                kernels.
+                Taking Modded-NanoGPT Track-1 Short down to 29.46 seconds on
+                8×H100 (PR #416, n = 21, val_loss 3.27819, p = 0.00116; −587 ms
+                vs interleaved PR #414) using stratified 256-LUT CPLM, Stage-4
+                LR cooldown, and six zero-loss H100 kernel fixes.
               </p>
             </Link>
-            <a
-              href="https://github.com/Steve8323/modded-nanogpt-sota"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-block font-mono text-xs text-[var(--ink3)] underline decoration-[var(--line)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
-            >
-              Open-source code, patch &amp; logs (GitHub, MIT) →
-            </a>
+            <div className="mt-2 flex flex-wrap gap-4">
+              <a
+                href="https://github.com/KellerJordan/modded-nanogpt/pull/416"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block font-mono text-xs text-[var(--ink3)] underline decoration-[var(--line)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+              >
+                PR #416 on KellerJordan/modded-nanogpt →
+              </a>
+              <a
+                href="https://github.com/Steve8323/modded-nanogpt-sota"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block font-mono text-xs text-[var(--ink3)] underline decoration-[var(--line)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+              >
+                Standalone repo &amp; ablations (MIT) →
+              </a>
+            </div>
           </li>
 
           <li className="py-5">
