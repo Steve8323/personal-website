@@ -129,17 +129,6 @@ export default function BlueMountainFundPage() {
         </p>
 
         <h3>Caveats</h3>
-        <aside data-n="2">
-          Live forward picks are timestamped at{" "}
-          <a
-            href="https://blackforest-signal.vercel.app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            blackforest-signal.vercel.app
-          </a>
-          .
-        </aside>
         <p>
           Track B&apos;s 26-asset US-legal universe reflects liquid survivors
           (including post-2022 listings and omitting 2022 collapses like LUNA
@@ -147,14 +136,14 @@ export default function BlueMountainFundPage() {
           bias; Track A (Bitcoin and Ether only) has zero survivorship bias and
           still delivers 2.28 Sharpe across all six years. Above all, a backtest
           is still hypothetical — live forward trading is the only test that
-          cannot be overfit.<sup>2</sup>
+          cannot be overfit.
         </p>
       </section>
 
       <section id="methods">
         <h2 className="section-head">Methods</h2>
         <h3>How it was tested</h3>
-        <aside data-n="3">
+        <aside data-n="2">
           Track B trades liquid US-legal perpetuals (≤ 6.6 bp all-in fee plus
           half-spread and square-root market impact); Track A trades Bitcoin and
           Ether only (5.5 bp one-way plus real funding). Model design and
@@ -171,7 +160,7 @@ export default function BlueMountainFundPage() {
           masked so no training target ever crosses into the test month. The
           weights trading any hour have never seen a future price, and every
           structured input primitive fed into the network was invented or live
-          before 2022.<sup>3</sup>
+          before 2022.<sup>2</sup>
         </p>
 
         <h3>Inputs and outputs</h3>
@@ -196,14 +185,14 @@ export default function BlueMountainFundPage() {
         </figure>
 
         <h3 id="inputs">Pre-2022 input provenance</h3>
-        <aside data-n="4">
+        <aside data-n="3">
           Every feature, volatility normalizer, market feed, and execution cost
           model predates Jan 1, 2022. Optimization uses Muon (2024) alongside
           AdamW (2017).
         </aside>
         <p>
           Every one of the 48 causal input channels comes from standard pre-2022
-          quantitative primitives and market feeds:<sup>4</sup>
+          quantitative primitives and market feeds:<sup>3</sup>
         </p>
         <div className="tablewrap">
           <table aria-label="Pre-2022 structured input primitives and invention years">
@@ -281,7 +270,7 @@ export default function BlueMountainFundPage() {
         </div>
 
         <h3 id="architecture">Why standard architectures fail on these inputs</h3>
-        <aside data-n="5">
+        <aside data-n="4">
           All seven Vanilla and Matched-Harness LSTM/GRU controls, the 48-channel
           tokenizer, the US all-in NAV backtester, the full training/readout
           harness, and locked 59-month logs (including <code>0.000e+00</code>{" "}
@@ -303,7 +292,7 @@ export default function BlueMountainFundPage() {
           <code>LSTM</code> and <code>GRU</code> controls on the exact same
           48-channel strictly causal inputs and US all-in NAV backtester over the
           locked 59-month walk-forward (Jan 2022 – Nov 2026, including strictly
-          blind 2026), across two tiers:<sup>5</sup>
+          blind 2026), across two tiers:<sup>4</sup>
         </p>
         <ul>
           <li>
