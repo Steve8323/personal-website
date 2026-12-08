@@ -16,6 +16,23 @@ export default function WorkPage() {
 
         <ul className="mt-4 divide-y divide-[var(--line)]">
           <li className="py-5">
+            <Link href="/work/live-trades" prefetch={true} className="group block">
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="text-lg font-medium text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+                  Black Forest: Live Trades
+                </h3>
+                <span className="shrink-0 font-mono text-xs text-[var(--ink3)]">
+                  Live
+                </span>
+              </div>
+              <p className="mt-1.5 text-sm leading-6 text-[var(--ink2)]">
+                A neural net trading Bitcoin, Ether, Solana and XRP every hour.
+                Every trade posted the moment it&apos;s made, hash-chained and
+                timestamped on Bitcoin.
+              </p>
+            </Link>
+          </li>
+          <li className="py-5">
             <Link
               href="/work/llm-designed-layers"
               prefetch={true}

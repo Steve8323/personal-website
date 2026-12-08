@@ -36,6 +36,15 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async rewrites() {
+    // Live trades page reads the Black Forest record same-origin (CSP connect-src 'self').
+    return [
+      {
+        source: "/api/live/record",
+        destination: "https://blackforest-signal.vercel.app/api/v2/record",
+      },
+    ];
+  },
   async headers() {
     return [
       {
