@@ -17,6 +17,37 @@ export default function WorkPage() {
         <ul className="mt-4 divide-y divide-[var(--line)]">
           <li className="py-5">
             <Link
+              href="/work/llm-designed-layers"
+              prefetch={true}
+              className="group block"
+            >
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="text-lg font-medium text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+                  An LLM Designed a Neural Network Layer from Raw Math
+                </h3>
+                <span className="shrink-0 font-mono text-xs text-[var(--ink3)]">
+                  Dec 2026
+                </span>
+              </div>
+              <p className="mt-1.5 text-sm leading-6 text-[var(--ink2)]">
+                Given multiply, add, exp, relu, argmax and shift, an LLM beat
+                standard attention on its third try. 48 tries beat 960 of
+                reinforcement learning and random search, and its design kept
+                under half the loss of attention at 10M parameters.
+              </p>
+            </Link>
+            <a
+              href="https://github.com/Steve8323/llm-designed-layers"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-block font-mono text-xs text-[var(--ink3)] underline decoration-[var(--line)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+            >
+              Open-source code, prompts &amp; results (GitHub, MIT) →
+            </a>
+          </li>
+
+          <li className="py-5">
+            <Link
               href="/work/nanogpt-speedrun"
               prefetch={true}
               className="group block"
