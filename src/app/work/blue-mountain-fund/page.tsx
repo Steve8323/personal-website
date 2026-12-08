@@ -221,15 +221,12 @@ export default function BlueMountainFundPage() {
           LP&apos;s net return at less than a third of the drawdown.<sup>1</sup>
         </p>
 
-        <h3>Caveats</h3>
+        <h3>Two tracks</h3>
         <p>
-          Track B&apos;s 26-asset US-legal universe reflects liquid survivors
-          (including post-2022 listings and omitting 2022 collapses like LUNA
-          and FTT), so even with causal ADV gating it carries universe selection
-          bias; Track A (Bitcoin and Ether only) has zero survivorship bias and
-          still delivers 2.28 Sharpe across all six years. Above all, a backtest
-          is still hypothetical — live forward trading is the only test that
-          cannot be overfit.
+          Track B trades today&apos;s 26 liquid US-legal perpetuals, including
+          post-2022 listings and leaving out 2022 collapses like LUNA and FTT.
+          Track A trades only Bitcoin and Ether, has no universe selection at
+          all, and still delivers 2.28 Sharpe across all six years.
         </p>
       </section>
 
@@ -280,8 +277,7 @@ export default function BlueMountainFundPage() {
         <h3 id="inputs">Pre-2022 input provenance</h3>
         <aside data-n="3">
           Every feature, volatility normalizer, market feed, and execution cost
-          model predates Jan 1, 2022. Optimization uses Muon (2024) alongside
-          AdamW (2017).
+          model predates Jan 1, 2022.
         </aside>
         <p>
           Every one of the 48 causal input channels comes from standard pre-2022

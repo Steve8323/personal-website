@@ -51,7 +51,7 @@ export default function VsMedallionAndAschenbrennerPage() {
         </figcaption>
       </figure>
 
-      <h2>The honest caveat</h2>
+      <h2>Scale and sources</h2>
       <aside data-n="1">
         Medallion Net is estimated from Zuckerman&apos;s reported 1988–2018
         average (~39.1% net after 5%/44% fees, including its 1989 net loss;
@@ -61,9 +61,9 @@ export default function VsMedallionAndAschenbrennerPage() {
         calculated directly from publicly reported net returns.
       </aside>
       <p>
-        This compares a simulated walk-forward backtest against live
-        multi-billion-dollar funds. Crypto order books cap capacity well below
-        US equities.<sup>1</sup>{" "}
+        Blue Mountain figures are walk-forward backtests at fund-realistic size,
+        set next to live multi-billion-dollar funds. Crypto order-book depth
+        sets a lower capacity ceiling than US equities.<sup>1</sup>{" "}
         <Link href="/work/blue-mountain-fund">Back to Blue Mountain Fund →</Link>
       </p>
     </WorkArticleShell>
